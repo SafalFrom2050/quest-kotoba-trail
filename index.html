@@ -3,98 +3,277 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ede7d4">
-  <meta name="description" content="A cozy Japanese and fantasy countryside platform adventure with Quest, kanji, grammar, chiptunes, and selective 3D scenery.">
-  <title>Quest · Kotoba Trail</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect rx='18' width='64' height='64' fill='%236b8c57'/%3E%3Cpath d='M36 9 18 35h13l-4 21 21-29H34z' fill='%23fff4d6'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#092839">
+  <meta name="description" content="Carry lost Japanese words across the mountains as a spirit fox in Kotoba Trail, a 3D platform adventure.">
+  <title>Kotoba Trail · ことばの旅</title>
+  <link rel="icon" href="assets/fox.svg">
+  <link rel="preload" href="assets/vendor/averia.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/vendor/nunito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="countryside.css">
   <link rel="stylesheet" href="custom-lessons.css">
+  <link rel="stylesheet" href="shrine.css">
+  <link rel="stylesheet" href="crossing.css">
+  <link rel="stylesheet" href="lanterns.css">
 </head>
 <body class="is-title">
-  <div class="app-shell">
-    <header class="app-header">
-      <a class="brand" href="#" id="home-button" aria-label="Quest Kotoba Trail home"><span class="brand-mark">言</span><span>QUEST<span class="brand-sub">KOTOBA TRAIL</span></span></a>
-      <div class="header-message"><span class="live-dot"></span> A countryside adventure. A little Japanese.</div>
-      <nav class="header-actions" aria-label="Game settings">
-        <button class="icon-button language-button" id="language-button" data-language-toggle data-compact="true" aria-label="Learning hints: English. Switch to Nepalish." title="Learning hints: English. Switch to Nepalish.">EN</button>
-        <button class="icon-button" id="guide-button" aria-label="Open field guide" title="Field guide">▤</button>
-        <button class="icon-button" id="music-button" aria-label="Turn music off" aria-pressed="true" title="Music · M">♫</button>
-        <button class="icon-button" id="sound-button" aria-label="Turn sound effects off" aria-pressed="true" title="Sound effects">♪</button>
-        <button class="icon-button" id="fx-button" aria-label="Reduce visual effects" aria-pressed="true" title="Visual effects">✦</button>
-        <button class="icon-button" id="pause-button" aria-label="Pause game" title="Pause · Esc">Ⅱ</button>
-      </nav>
-    </header>
+  <svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="star" viewBox="0 0 24 24"><path d="m12 1.8 3.1 6.5 7.1.98-5.18 5 .98 7.28-6-3.33-6.26 3.33 1.1-7.28-5.1-5 7.08-.98Z" stroke-width="1.5"/></symbol>
+    <symbol id="knot" viewBox="0 0 60 34"><path d="M30 21C27 17 19 4 24 3C32 2 41 24 51 17C62 9 41 2 30 21C19 2-2 9 9 17C19 24 28 2 36 3C41 4 33 17 30 21Q20 16 16 30M30 21Q40 16 44 30M17 25L13 29M43 25L47 29" stroke-width="2.8"/><circle cx="30" cy="20" r="4" fill="currentColor"/></symbol>
+    <symbol id="puzzle" viewBox="0 0 24 24"><rect x="3" y="5" width="8" height="14" rx="1.5" transform="rotate(-12 7 12)"/><rect x="13" y="4" width="8" height="14" rx="1.5" transform="rotate(12 17 11)"/><path d="m5 10 4-1m-3 4 3-1m7-3 3 1m-4 2 3 1"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4.5v15L7 15H3z" fill="currentColor"/><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4.5v15L7 15H3z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+    <symbol id="gear" viewBox="0 0 24 24"><path d="M9.7 3.9 10 2h4l.4 2.1 2.4 1.4 2.1-.7L21 8.3l-1.7 1.5v4.4l1.7 1.5-2.1 3.5-2.1-.7-2.4 1.4L14 22h-4l-.4-2.1-2.4-1.4-2.1.7L3 15.7l1.7-1.5V9.8L3 8.3l2.1-3.5 2.1.7z"/><circle cx="12" cy="12" r="3.4"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+    <symbol id="map" viewBox="0 0 24 24"><path d="m2 5 6-2.5 8 3L22 3v16l-6 2.5-8-3L2 21ZM8 3v15.5m8-13v16"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 4v15c3 0 7 0 10 2 3-2 7-2 10-2V4c-3 0-7 0-10 2Zm0 0v15M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/></symbol>
+    <symbol id="scroll" viewBox="0 0 24 24"><path d="M6 3h13a3 3 0 0 1 3 3v2h-5m0 9V6a3 3 0 0 1 3-3M3 17V6a3 3 0 0 1 3-3M1 17h13a4 4 0 0 0 4 4H5a4 4 0 0 1-4-4Zm17 4a4 4 0 0 0 4-4h-5M7 8h6m-6 4h4"/></symbol>
+    <symbol id="pad" viewBox="0 0 24 24"><path d="M7 5h10c3 0 4 4 5 10 .8 5-2.7 6.2-5 3L15 16H9l-2 2c-2.3 3.2-5.8 2-5-3C3 9 4 5 7 5Z"/><path d="M5.5 11h5M8 8.5v5m7-2h.2M18 9h.2" stroke-width="2.2"/></symbol>
+    <symbol id="gate" viewBox="0 0 24 24"><path d="M1 3q11 2 22 0M3 6h18M2 10h20M7 7 6 22m11-15 1 15M12 6v4"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1Q13 11 22 12 13 13 12 23 11 13 2 12 11 11 12 1Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7m-7-7v15" stroke-width="2.6"/></symbol>
+    <symbol id="dash" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7z" fill="currentColor"/></symbol>
+  </svg>
 
-    <div class="library-bar"><button class="outline-button" id="library-button">＋ My lessons</button><span>Bring your own lessons. Make them an adventure.</span></div>
-    <main class="game-layout">
-      <section class="stage-wrap" aria-label="Platform adventure">
-        <div class="game-stage">
-          <canvas id="game-canvas" width="1280" height="720" tabindex="0" aria-label="Quest platformer. Move with A and D or arrows, jump with Space or W, dash with Shift or K, and interact with E."></canvas>
-          <div class="stage-vignette" aria-hidden="true"></div>
-          <div class="hud" id="hud" hidden>
-            <div class="hud-world"><span class="tiny-label" id="hud-kicker">TRAIL 01</span><strong id="hud-world">Wordwood</strong><span class="sentence-tile-count" id="sentence-tile-count" hidden></span></div>
-            <div class="hud-health"><span id="hearts" aria-label="3 hearts">♥ ♥ ♥</span><span id="shrines-count">0 / 3 shrines</span></div>
-            <div class="hud-score"><strong id="score">000000</strong><span><span id="coins-count">0</span> word sparks <b id="combo"></b></span></div>
+  <main class="stage" aria-label="Kotoba Trail">
+    <canvas id="game-canvas" width="1280" height="720" tabindex="-1" aria-label="Classic platformer. Move left and right with A and D, jump with Space, dash with Shift, interact with E." hidden></canvas>
+    <canvas id="trail-canvas" tabindex="-1" aria-label="Run along the mountain trail with WASD or arrow keys. Double jump with Space, dash with Shift restore shrine words with E, and pet Quest with F." hidden></canvas>
+    <div class="vignette"></div>
+
+    <section class="title-screen" id="title-screen" aria-labelledby="title-heading">
+      <img class="landscape" src="assets/valley.webp" width="1672" height="941" alt="" fetchpriority="high">
+      <div class="shade"></div>
+      <canvas id="petals" aria-hidden="true"></canvas>
+      <div class="title-menu">
+        <h1 id="title-heading">
+          <img src="assets/logo.webp" alt="Kotoba Trail" width="1536" height="1024">
+          <span class="hanko" lang="ja">言葉</span>
+        </h1>
+        <div class="kana" lang="ja">ことばの旅</div>
+        <nav class="journey" aria-label="Adventure menu">
+          <button class="brush" id="start-button"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke-width="2" d="M5 3 21 12 5 21Z"/></svg>Start Journey</button>
+          <button class="ink" id="trails-button"><svg aria-hidden="true"><use href="#map"/></svg>Trail Select</button>
+          <button class="ink" id="title-guide-button"><svg aria-hidden="true"><use href="#book"/></svg>Field Guide</button>
+        </nav>
+      </div>
+      <div class="corner-links">
+        <button id="controls-button"><svg aria-hidden="true"><use href="#pad"/></svg>Controls</button>
+        <button id="library-button"><svg aria-hidden="true"><use href="#scroll"/></svg>My Lessons</button>
+      </div>
+    </section>
+
+    <nav class="tools" aria-label="Options">
+      <button id="guide-button" class="round" title="Field guide" aria-label="Open field guide"><svg aria-hidden="true"><use href="#book"/></svg></button>
+      <button id="mute-button" class="round" title="Mute audio" aria-label="Mute audio"><svg aria-hidden="true"><use href="#sound"/></svg></button>
+      <button id="settings-button" class="round" title="Settings" aria-label="Settings"><svg aria-hidden="true"><use href="#gear"/></svg></button>
+      <button id="fullscreen-button" class="round" title="Full screen" aria-label="Full screen"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+      <button id="pause-button" class="round" aria-label="Pause game" title="Pause · Esc"><svg aria-hidden="true"><use href="#pause"/></svg></button>
+    </nav>
+
+    <div class="hud" id="hud" hidden>
+      <div class="hud-world"><img src="assets/fox.svg" width="48" height="48" alt=""><div><span class="tiny-label" id="hud-kicker">TRAIL 01</span><strong id="hud-world"></strong><span id="hearts"></span></div></div>
+      <span class="sentence-tile-count" id="sentence-tile-count" hidden></span>
+      <div class="progress"><div><svg aria-hidden="true"><use href="#gate"/></svg><span id="shrines-count"></span></div>
+        <div class="route"><i id="distance"></i><b></b><b></b><b></b></div></div>
+      <div class="hud-score"><strong id="score"></strong><span><svg aria-hidden="true"><use href="#spark"/></svg><span id="coins-count"></span> <b id="combo"></b></span></div>
+      <div class="boost-indicator" id="boost-indicator" hidden>2× SPARKS</div>
+    </div>
+    <div class="world-banner" id="world-banner" hidden><small id="banner-kicker"></small><strong id="banner-title"></strong><span id="banner-subtitle"></span></div>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <button id="interact-button" class="interact-prompt" hidden><kbd>E</kbd><span>Open lesson shrine</span></button>
+    <div id="status-line"></div>
+    <div class="touch-controls" id="touch-controls" aria-label="Touch controls">
+      <div id="stick" aria-label="Drag to move"><i></i></div>
+      <button data-control="dash" aria-label="Dash"><svg><use href="#dash"/></svg></button>
+      <button data-control="jump" aria-label="Jump or double jump"><svg><use href="#arrow"/></svg></button>
+    </div>
+
+    <section class="overlay" id="pause-screen" hidden aria-labelledby="pause-heading">
+      <div class="compact-card"><span class="eyebrow">TRAIL PAUSED</span><h2 id="pause-heading">A moment of stillness</h2>
+      <p>Follow the sparks and restore a word at each of the three shrine gates.</p>
+      <button class="primary-button" id="resume-button">Resume journey</button>
+      <button class="quiet-button" id="pause-settings">Settings &amp; controls</button><button class="quiet-button" id="restart-button">Restart trail</button><button class="quiet-button" id="pause-home-button">Return to title</button></div>
+    </section>
+    <section class="overlay" id="win-screen" hidden aria-labelledby="win-heading">
+      <div class="compact-card win-card"><svg class="win-star"><use href="#gate"/></svg><span class="eyebrow" id="win-kicker"></span><h2 id="win-heading"></h2><p id="win-message"></p><div id="win-stats"></div><button class="primary-button" id="next-button">Next trail →</button><button class="quiet-button" id="win-guide-button">See what you learned</button><button class="quiet-button" id="win-home-button">Return to title</button></div>
+    </section>
+  </main>
+
+  <dialog id="trail-dialog" aria-labelledby="trails-title" class="small-dialog">
+    <button class="dialog-close" data-dismiss aria-label="Close trail selection">×</button>
+    <span class="eyebrow">THE FOX COURIER</span><h2 id="trails-title">Choose a trail</h2>
+    <p>The mountain wind scattered nine words. Help Quest the fox carry them back to the shrines to bring the valley to life.</p>
+    <div id="trail-picker"></div>
+  </dialog>
+  <dialog id="settings-dialog" aria-labelledby="settings-title" class="small-dialog">
+    <button class="dialog-close" data-dismiss aria-label="Close settings">×</button>
+    <span class="eyebrow">KOTOBA TRAIL</span><h2 id="settings-title">Settings</h2>
+    <div class="preferences">
+      <button id="music-button" aria-pressed="true">Music <i></i></button>
+      <button id="sound-button" aria-pressed="true">Sound effects <i></i></button>
+      <button id="fx-button" aria-pressed="true">Motion &amp; effects <i></i></button>
+      <button id="language-button" data-language-toggle>Hints: English ⇄</button>
+    </div>
+    <button class="outline-button" id="settings-controls"><svg><use href="#pad"/></svg> View controls</button>
+  </dialog>
+  <dialog id="controls-dialog" aria-labelledby="controls-title" class="small-dialog">
+    <button class="dialog-close" data-dismiss aria-label="Close controls">×</button>
+    <span class="eyebrow">HOW TO PLAY</span><h2 id="controls-title">Controls</h2>
+    <p id="control-mode">Steer Quest the spirit fox along the trail. Collect golden sparks and restore three words at the red shrine gates. Tap Quest or press F to pet your fox.</p>
+    <dl>
+      <dt>Move</dt><dd id="move-keys">W A S D / Arrows</dd>
+      <dt>Jump twice</dt><dd>Space × 2</dd>
+      <dt>Dash through slimes</dt><dd>Shift / K</dd>
+      <dt>Interact</dt><dd>E</dd>
+      <dt>Answer</dt><dd>1 / 2 / 3</dd>
+      <dt>Pause</dt><dd>Esc</dd>
+    </dl>
+    <p>Chain five sparks in 3D to ignite Foxfire. For four seconds, nearby sparks fly to you and you can run through slimes.</p><p>On touchscreens, drag the stick to move. Tap the arrow to jump, the lightning bolt to dash, or a shrine prompt to learn.</p>
+  </dialog>
+
+  <dialog id="lesson-dialog" class="lesson-dialog" aria-labelledby="lesson-kind lesson-title">
+    <section id="lantern-course" tabindex="-1" aria-label="Lantern leap" hidden>
+      <div class="gate-top">
+        <button id="leap-back" aria-label="Leave lantern course">← <span>Scroll</span></button>
+        <button id="leap-tiles" title="Use the tile puzzle">Tiles</button>
+      </div>
+      <div class="leap-heading">
+        <div id="leap-count"></div>
+        <h3 id="leap-meaning"></h3>
+        <div id="leap-line" lang="ja" aria-label="Your sentence"></div>
+        <div id="leap-reading"></div>
+      </div>
+      <div id="lanterns" lang="ja" aria-label="Run to a phrase"></div>
+      <div class="leap-dock">
+        <p id="leap-status" role="status"></p>
+        <div id="leap-controls" class="gate-buttons">
+          <button id="leap-left" aria-label="Run left">←</button>
+          <button id="leap-right" aria-label="Run right">→</button>
+          <button id="leap-jump"><svg aria-hidden="true"><use href="#arrow"/></svg> Jump <kbd>Space</kbd></button>
+          <button id="leap-hint"><svg aria-hidden="true"><use href="#spark"/></svg> Hint</button>
+        </div>
+        <div id="leap-done" class="gate-buttons" hidden>
+          <button id="leap-replay">Replay ↻</button>
+          <button id="leap-listen">Listen</button>
+          <button id="leap-next">Run the gates →</button>
+        </div>
+      </div>
+    </section>
+    <section id="gate-course" tabindex="-1" aria-label="Answer gates" hidden>
+      <div class="gate-top">
+        <button id="gate-back" aria-label="Review the lesson" title="Review lesson · Esc">← <span>Scroll</span></button>
+        <div class="gate-rank"><svg aria-hidden="true"><use href="#gate"/></svg> <span id="gate-round"></span><span id="gate-star-count"></span></div>
+        <button id="gate-cards" title="Use answer cards">Cards</button>
+      </div>
+      <div class="gate-question">
+        <h3 id="gate-prompt"></h3>
+        <p lang="ja" id="gate-context"></p>
+        <p id="gate-reading"></p>
+        <p id="gate-explain"></p>
+        <strong id="gate-unlock"></strong>
+      </div>
+      <div id="gate-labels" aria-label="Steer to a gate">
+        <button type="button" data-lane="0"></button>
+        <button type="button" data-lane="1"></button>
+        <button type="button" data-lane="2"></button>
+      </div>
+      <div id="gate-help" hidden>
+        <button id="gate-hide-hint" class="dialog-close" aria-label="Close hint">×</button>
+        <b>Quest’s hint</b>
+        <p id="gate-clue"></p>
+        <p id="gate-memory"></p>
+        <button class="lesson-language-button" data-language-toggle></button>
+      </div>
+      <div id="gate-controls">
+        <p id="gate-direction" aria-live="polite"></p>
+        <div class="gate-buttons">
+          <button id="gate-left" aria-label="Steer left" title="Steer left · A or left arrow">←</button>
+          <button id="gate-right" aria-label="Steer right" title="Steer right · D or right arrow">→</button>
+          <button id="gate-jump"><svg aria-hidden="true"><use href="#arrow"/></svg><span>Run &amp; jump</span><kbd>Space</kbd></button>
+          <button id="gate-hint" aria-expanded="false" aria-controls="gate-help"><svg aria-hidden="true"><use href="#spark"/></svg>Hint</button>
+        </div>
+      </div>
+      <div id="gate-actions" hidden>
+        <button id="gate-more" hidden>Next star <svg aria-hidden="true"><use href="#star"/></svg></button>
+        <button id="gate-continue"></button>
+      </div>
+      <div class="gate-flash"></div>
+    </section>
+    <div class="scroll-layout">
+      <div class="moon-garden">
+        <div class="garden-lights" aria-hidden="true"></div>
+        <div class="moon-sigil">
+          <span id="lesson-kind"></span>
+          <h2 lang="ja" id="lesson-title"></h2>
+          <svg class="trial-seal" aria-hidden="true"><use href="#gate"/></svg>
+        </div>
+        <button id="pet-fox" aria-label="Pet Quest" title="Pet Quest">
+          <img src="assets/fox.svg" id="fox-fallback" alt="">
+          <canvas id="fox-stage" aria-hidden="true" hidden></canvas>
+          <span id="fox-heart" aria-hidden="true">♥</span>
+        </button>
+        <div id="lesson-stars"></div>
+      </div>
+      <div class="lesson-pages">
+        <div class="scroll-top">
+          <span class="scroll-location"><svg aria-hidden="true"><use href="#gate"/></svg><span id="lesson-location"></span></span>
+          <button class="lesson-language-button" data-language-toggle></button>
+          <button class="dialog-close" id="close-lesson-button" aria-label="Close lesson">×</button>
+        </div>
+        <p id="lesson-language-note" hidden>English only for this scroll.</p>
+        <div id="lesson-teach">
+          <div class="reading"><b lang="ja" id="lesson-kana"></b><span id="lesson-romaji"></span></div>
+          <h3 id="lesson-meaning"></h3>
+          <div class="fox-tip"><img src="assets/fox.svg" alt="Quest"><p id="lesson-hook"></p></div>
+          <details id="study-notes"><summary>Field notes</summary><p id="lesson-explanation"></p></details>
+          <div class="example-card">
+            <div class="example-top">
+              <span class="tiny-label">Example <span id="example-count"></span></span>
+              <div id="example-steps">
+                <button id="previous-example" aria-label="Previous example">‹</button>
+                <button id="next-example" aria-label="Next example">›</button>
+              </div>
+              <button id="listen-button" hidden><svg aria-hidden="true"><use href="#sound"/></svg>Listen</button>
+            </div>
+            <div aria-live="polite">
+              <p id="example-japanese" lang="ja"></p>
+              <p id="example-romaji"></p>
+              <p id="example-english"></p>
+            </div>
+            <button id="build-button"><svg aria-hidden="true"><use href="#puzzle"/></svg><b id="build-label">Sentence puzzle</b> <span id="puzzle-reward"></span></button>
           </div>
-          <div class="world-banner" id="world-banner" hidden><small id="banner-kicker"></small><strong id="banner-title"></strong><span id="banner-subtitle"></span></div>
-          <div class="toast" id="toast" role="status" hidden></div>
-          <button id="interact-button" class="interact-prompt" hidden><kbd>E</kbd><span>Open lesson shrine</span></button>
-          <div class="boost-indicator" id="boost-indicator" hidden>✦ MEMORY BOOST</div>
-
-          <section class="scene-overlay title-screen" id="title-screen" aria-labelledby="title-heading">
-            <div class="title-copy">
-              <div class="eyebrow"><span>✦</span> A LITTLE COUNTRYSIDE ADVENTURE</div>
-              <h1 id="title-heading">Small jumps.<br><em>Big discoveries.</em></h1>
-              <p>Wander through rice fields and cozy cottages, help a windmill village, and follow the lanterns to a sunset shrine.</p>
-              <div class="title-actions"><button class="primary-button" id="start-button">Let's adventure <span>↗</span></button><button class="quiet-button" id="title-guide-button">Browse the field guide</button></div>
-              <div class="title-controls"><span><kbd>A</kbd><kbd>D</kbd> move</span><span><kbd>SPACE</kbd> double jump</span><span><kbd>SHIFT</kbd> dash</span></div>
-              <div class="title-note">No countdown on lessons. Read, try, then fly.</div>
-            </div>
-            <div class="title-trails">
-              <div class="title-character-wrap"><canvas id="title-character" width="200" height="210" aria-hidden="true"></canvas><div class="character-caption">YOUR COMPANION · QUEST</div></div>
-              <div class="trail-picker" id="trail-picker" aria-label="Choose a trail"></div>
-            </div>
-          </section>
-
-          <section class="scene-overlay pause-screen" id="pause-screen" hidden aria-labelledby="pause-heading">
-            <div class="compact-card"><span class="eyebrow">TAKE A BREATHER</span><h2 id="pause-heading">Quest is waiting.</h2><p>Your lesson progress stays with you.</p><button class="primary-button" id="resume-button">Back to the trail →</button><button class="quiet-button" id="restart-button">Restart this trail</button><button class="quiet-button" id="pause-home-button">Choose another world</button></div>
-          </section>
-
-          <section class="scene-overlay win-screen" id="win-screen" hidden aria-labelledby="win-heading">
-            <div class="compact-card win-card"><span class="win-star">✦</span><span class="eyebrow" id="win-kicker">TRAIL COMPLETE</span><h2 id="win-heading">Words became a path.</h2><p id="win-message"></p><div class="win-stats" id="win-stats"></div><button class="primary-button" id="next-button">Next adventure →</button><button class="quiet-button" id="win-guide-button">See what you learned</button><button class="quiet-button" id="win-home-button">Back to the map</button></div>
-          </section>
+          <button class="primary-button" id="ready-button">Start challenge <span>→</span></button>
         </div>
-        <div class="stage-footer"><span id="status-line">Pick a trail. Follow the sparks.</span><span class="footer-badge">ジャンプ • LEARN • REPEAT</span></div>
-        <div class="touch-controls" id="touch-controls" aria-label="Touch controls">
-          <div class="touch-directions"><button data-control="left" aria-label="Move left">←</button><button data-control="right" aria-label="Move right">→</button></div>
-          <div class="touch-abilities"><button data-control="dash" aria-label="Dash" class="dash-touch">ϟ</button><button data-control="jump" aria-label="Jump or double jump" class="jump-touch">↑</button></div>
+        <div id="lesson-puzzle" hidden>
+          <span class="tiny-label" id="puzzle-kind">Bonus round</span>
+          <h3>Rebuild the sentence</h3>
+          <p id="puzzle-prompt"></p>
+          <div id="puzzle-track" lang="ja"></div>
+          <div id="puzzle-tiles" lang="ja"></div>
+          <p id="puzzle-status" role="status"></p>
+          <button class="quiet-button" id="puzzle-hint">Reveal next tile</button>
+          <button class="outline-button" id="back-to-scroll">← Back to lesson</button>
         </div>
-      </section>
-
-      <aside class="trail-notes" aria-label="Trail notes">
-        <div class="notes-heading"><span class="eyebrow">YOUR FIELD NOTES</span><span class="notes-star">✦</span></div>
-        <h2 id="notes-title">Words are<br>little superpowers.</h2>
-        <p id="notes-description">Each shrine gives you a useful idea, a real sentence, and a quick chance to try it.</p>
-        <div class="note-feature"><div class="feature-glyph" id="feature-glyph">言</div><div><span class="tiny-label" id="feature-kind">KOTOBA · WORDS</span><strong id="feature-reading">kotoba</strong><span id="feature-meaning">Your next discovery is on the trail.</span></div></div>
-        <div class="learning-meter"><div><span>Practice discoveries</span><strong id="discovery-count">0 / 9</strong></div><div class="meter-track"><span id="discovery-meter"></span></div></div>
-        <div class="notes-tip"><span>↳</span><p id="notes-tip">Double jump for high sparks. Dash through ink slimes. Visit glowing shrines to build your path.</p></div>
-        <button class="outline-button" id="notes-guide-button">Open field guide <span>↗</span></button>
-        <div class="notes-bottom"><span class="tiny-label">TODAY'S MOOD</span><strong>Curious. Brave. A little pixelated.</strong><div class="decorative-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
-      </aside>
-    </main>
-
-    <footer class="app-footer"><span>Made for small, satisfying learning loops.</span><span>Sound + sparkle on your terms.</span></footer>
-  </div>
-
-  <dialog id="lesson-dialog" class="lesson-dialog" aria-labelledby="lesson-title">
-    <button class="dialog-close" id="close-lesson-button" aria-label="Close lesson">×</button>
-    <div class="lesson-topline"><span class="eyebrow" id="lesson-kind">KANJI SHRINE</span><span class="lesson-pause-label">Trail paused · take your time</span></div>
-    <div class="lesson-word"><h2 id="lesson-title"></h2><span class="lesson-kana" id="lesson-kana"></span><span class="lesson-romaji" id="lesson-romaji"></span><strong id="lesson-meaning"></strong></div>
-    <div class="lesson-language-row"><button class="language-button lesson-language-button" data-language-toggle aria-label="Learning hints: English. Switch to Nepalish.">Hints: English ⇄</button></div>
-    <p class="pack-small" id="lesson-language-note" hidden>English note shown; this lesson has no Nepalish version.</p>
-    <div id="lesson-teach"><div class="memory-hook" id="lesson-hook"></div><p class="lesson-explanation" id="lesson-explanation"></p><div class="example-card"><span class="tiny-label">PUT IT TO WORK</span><p class="japanese-example" id="example-japanese" lang="ja"></p><p class="example-romaji" id="example-romaji"></p><p id="example-english"></p><button class="listen-button" id="listen-button" hidden>♪ Listen</button></div><button class="primary-button lesson-ready" id="ready-button">Try a quick challenge <span>→</span></button></div>
-    <div id="lesson-quiz" hidden><span class="tiny-label">QUICK PRACTICE</span><h3 id="question-prompt"></h3><p class="question-context" id="question-context" lang="ja"></p><p class="example-romaji" id="question-romaji"></p><p class="question-support" id="question-support"></p><div class="answer-choices" id="answer-choices"></div><button class="hint-button" id="hint-button">↳ Peek at the memory note</button><p class="quiz-hint" id="quiz-hint" hidden></p><div class="answer-feedback" id="answer-feedback" hidden aria-live="polite"></div><button class="primary-button" id="continue-button" hidden>Got it. Let's jump! <span>→</span></button></div>
+        <div id="lesson-quiz" hidden>
+          <span id="trial-count" class="tiny-label"></span>
+          <h3 id="question-prompt"></h3>
+          <div id="question-example">
+            <p id="question-context" lang="ja"></p><p id="question-romaji"></p>
+          </div>
+          <p id="question-support"></p>
+          <div id="answer-choices" class="answer-choices"></div>
+          <button class="hint-button" id="hint-button" aria-expanded="false" aria-controls="quiz-hint"><svg aria-hidden="true"><use href="#spark"/></svg>Ask Quest for a hint</button>
+          <p id="quiz-hint" hidden></p>
+          <div id="answer-feedback" hidden aria-live="polite"></div>
+          <div id="next-actions">
+            <button id="more-button" class="outline-button" hidden><svg aria-hidden="true"><use href="#star"/></svg>Next star</button>
+            <button class="primary-button" id="continue-button" hidden></button>
+          </div>
+        </div>
+      </div>
+    </div>
   </dialog>
 
   <dialog id="waterwheel-dialog" class="waterwheel-dialog" aria-labelledby="waterwheel-title">
@@ -121,7 +300,7 @@
     <div class="waterwheel-success" id="waterwheel-success" hidden>
       <p class="waterwheel-sentence" lang="ja">水車を直してください。</p>
       <p class="waterwheel-reading">Suisha o naoshite kudasai. · Please fix the waterwheel.</p>
-      <p>Use <strong lang="ja">直す</strong> to fix something that’s broken. The wheel is turning again! Hop onto the lift and jump right at the top to reach the loft.</p>
+      <p>Use <strong lang="ja">直す</strong> to fix something that’s broken. The wheel is turning again! Hop onto the lift and jump toward the stamp at the top to reach the loft.</p>
       <button class="primary-button" id="waterwheel-continue">Ride the lift <span>→</span></button>
     </div>
   </dialog>
@@ -156,11 +335,18 @@
 
   <dialog id="guide-dialog" class="guide-dialog" aria-labelledby="guide-title">
     <button class="dialog-close" id="close-guide-button" aria-label="Close field guide">×</button>
-    <div class="eyebrow">COLLECT IDEAS, NOT JUST COINS</div><h2 id="guide-title">Quest's field guide</h2><p class="guide-intro">Useful kanji and grammar, ready whenever you need them. Practice stays in this browser.</p>
-    <button class="outline-button" id="guide-library-button">Open My Lessons →</button>
+    <div class="guide-head"><div><div class="eyebrow">SHRINE COLLECTION</div><h2 id="guide-title">Field Guide</h2></div>
+      <button class="outline-button" id="guide-library-button">My Lessons →</button>
+    </div>
+    <p class="guide-intro">Each scroll holds three stars. Answer a different question to light each one.</p>
     <p class="mill-stamp" id="mill-stamp" hidden><strong>✦ Mill Stamp</strong> · Waterwheel repaired in Windmill Village.</p>
     <p class="mill-stamp" id="sentence-stamp" hidden><strong>✦ Sentence Stamp</strong> · Sentence Bridge crossed in Sunset Shrine.</p>
-    <div class="guide-summary" id="guide-summary"></div><div class="guide-filters" id="guide-filters"><button data-filter="all" class="active">Everything</button><button data-filter="kanji">Kanji</button><button data-filter="grammar">Grammar</button><button data-filter="discovered">Discovered</button></div><div class="guide-grid" id="guide-grid"></div><div class="guide-footer"><span>After-lesson practice is recorded as supported practice.</span><button class="outline-button" id="export-button">Export practice log ↓</button></div>
+    <div class="guide-summary" id="guide-summary"></div>
+    <section id="wardrobe" aria-label="Quest’s scarf">
+      <div><strong id="scarf-name"></strong><p id="scarf-goal"></p></div>
+      <div id="scarf-colors"></div>
+    </section>
+    <div class="guide-filters" id="guide-filters"><button data-filter="all" class="active">Everything</button><button data-filter="kanji">Kanji</button><button data-filter="grammar">Grammar</button><button data-filter="discovered">Discovered</button></div><div class="guide-grid" id="guide-grid"></div><div class="guide-footer"><span>After-lesson practice is recorded as supported practice.</span><button class="outline-button" id="export-button">Export practice log ↓</button></div>
   </dialog>
   <dialog id="library-dialog" class="library-dialog" aria-labelledby="library-heading"></dialog>
   <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>

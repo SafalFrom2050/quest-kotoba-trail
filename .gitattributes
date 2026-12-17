@@ -1,2 +1,6 @@
 * text=auto eol=lf
 *.png binary
+*.woff2 binary
+*.webp binary
+*.jpg binary
+assets/vendor/three.mjs linguist-vendored

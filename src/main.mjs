@@ -1,3 +1,6 @@
+import { equipped, starCount, SCARVES } from './scarves.mjs';
+import { LessonScroll, collectionCard } from './lesson-ui.mjs';
+import { bindMenu, titleWind } from './menu.mjs';
 import { GameEngine } from './engine.mjs';
 import { SpriteAtlas } from './sprites.mjs';
 import { SoundEngine } from './audio.mjs';
@@ -9,20 +12,28 @@ import { makePracticeWorld, packLessons } from './packs.mjs';
 import { MILL_STAMP } from './waterwheel.mjs';
 import { SENTENCE_STAMP } from './sentence-bridge.mjs';
 import { SentenceBridgeUI } from './sentence-bridge-ui.mjs';
+import { LanternHunt } from './lantern-ui.mjs';
 
 const $ = id => document.getElementById(id);
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const campaignIds = Object.values(WORLD_LESSONS).flat();
 
 export class QuestApp {
-  constructor() {
+  constructor(renderer) {
     let storage; try { storage = globalThis.localStorage; } catch { storage = null; }
     this.qa = new URLSearchParams(location.search).get('qa') === '1';
     this.store = new ProgressStore(storage, this.qa ? 'quest-kotoba-trail.qa.v1' : undefined); this.audio = new SoundEngine(this.store.value.preferences);
-    this.image = new Image(); this.image.src = new URL('../assets/quest-spritesheet.png',import.meta.url).href;
+    this.image = new Image(); if (!renderer) this.image.src = new URL('../assets/quest-spritesheet.png',import.meta.url).href;
     this.atlas = new SpriteAtlas(this.image); this.phase = 'title'; this.guideFilter = 'all'; this.selectedWorld = this.store.value.lastWorld;
     this.motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
     this.engine = new GameEngine($('game-canvas'),this.atlas,{ onEvent:(type,data)=>this.engineEvent(type,data),pulse:()=>this.audio.pulse(),effects:this.store.value.preferences.effects && !this.motionQuery.matches,lookupLesson:id=>this.findLesson(id) });
+    this.engine.renderer = renderer;
+    renderer?.dress(equipped(this.store.value));
+    if (!renderer) {
+      $('control-mode').textContent = 'Classic mode · Run to the right, collect sparks, and open three shrines. Use a WebGL 2 browser for the 3D trail.';
+      $('move-keys').textContent = 'A / D or ← / →';
+    }
+    this.wind = titleWind($('petals'));
     this.lastHUD = 0; this.voice = null; this.lesson = null; this.lessonSource = 'shrine'; this.lessonReturn = 'playing'; this.question = null; this.quizState = 'teach';
     this.customRun = null; this.lessonStore = this.store;
     this.sentenceUI = new SentenceBridgeUI({
@@ -36,7 +47,9 @@ export class QuestApp {
       onStudy:(lesson,store)=>{this.libraryUI.hide();this.openLesson(lesson.id,{source:'library',store});},
       onError:message=>this.toast(message),
     });
-    this.bindUI(); this.renderTrails(); this.renderPreferences(); this.updateHUD(); this.renderDiscoveries(); this.findVoice();
+    this.scroll = new LessonScroll(this);
+    this.hunt = new LanternHunt(this);
+    bindMenu(this); this.bindUI(); this.renderTrails(); this.renderPreferences(); this.updateHUD();  this.findVoice();
     if (globalThis.speechSynthesis) speechSynthesis.addEventListener('voiceschanged',()=>this.findVoice());
     this.motionQuery.addEventListener?.('change',()=>this.renderPreferences());
     this.engine.load(this.selectedWorld); this.setPhase('title');
@@ -45,8 +58,7 @@ export class QuestApp {
   bindUI() {
     for(const id of ['library-button','guide-library-button'])$(id).addEventListener('click',()=>this.openLibrary());
     $('start-button').addEventListener('click',()=>this.start(this.selectedWorld));
-    $('home-button').addEventListener('click',e=>{e.preventDefault();this.home();});
-    for(const id of ['guide-button','title-guide-button','notes-guide-button','win-guide-button'])$(id).addEventListener('click',()=>this.openGuide());
+    for(const id of ['guide-button','title-guide-button','win-guide-button'])$(id).addEventListener('click',()=>this.openGuide());
     document.querySelectorAll('[data-language-toggle]').forEach(button=>button.addEventListener('click',()=>this.toggleLanguage()));
     $('music-button').addEventListener('click',()=>this.togglePreference('music'));
     $('sound-button').addEventListener('click',()=>this.togglePreference('sound'));
@@ -66,17 +78,32 @@ export class QuestApp {
       if(button)this.chooseWaterwheelTool(button.dataset.waterwheelTool);
     });
     $('close-lesson-button').addEventListener('click',()=>this.closeLesson());
-    $('lesson-dialog').addEventListener('cancel',e=>{e.preventDefault();this.closeLesson();});
+    $('lesson-dialog').addEventListener('cancel',e=>{e.preventDefault();if(this.hunt.active)this.hunt.back();else this.closeLesson();});
     $('ready-button').addEventListener('click',()=>this.showQuestion());
     $('continue-button').addEventListener('click',()=>this.continueLesson());
-    $('hint-button').addEventListener('click',()=>{$('quiz-hint').textContent=this.learningText(this.lesson.hook);$('quiz-hint').hidden=false;this.hinted=true;this.audio.cue('click');});
     $('listen-button').addEventListener('click',()=>this.listen());
+    $('wardrobe').hidden=!this.engine.renderer;
+    $('scarf-colors').onclick=event=>{
+      const button=event.target.closest('[data-scarf]');
+      if(!button||button.disabled)return;
+      this.store.setPreference('scarf',Number(button.dataset.scarf));
+      const scarf=equipped(this.store.value);
+      this.engine.renderer.dress(scarf);
+      this.scroll.actor?.dress(scarf);
+      this.renderWardrobe();
+      this.audio.cue('correct');
+      this.announce(`${scarf.name} scarf equipped.`);
+      $('scarf-colors').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+    };
+    $('trail-canvas').addEventListener('pointerdown',event=>{
+      if(this.phase==='playing'&&this.engine.renderer?.hitFox(event.clientX,event.clientY))this.petFox();
+    });
     $('close-guide-button').addEventListener('click',()=>this.closeGuide());
     $('guide-dialog').addEventListener('cancel',e=>{e.preventDefault();this.closeGuide();});
     $('guide-filters').addEventListener('click',e=>{const button=e.target.closest('[data-filter]');if(!button)return;this.guideFilter=button.dataset.filter;this.renderGuide();this.audio.cue('click');});
     $('guide-grid').addEventListener('click',e=>{const button=e.target.closest('[data-lesson]');if(button)this.openLesson(button.dataset.lesson,{source:'guide'});});
     $('export-button').addEventListener('click',()=>this.exportPractice());
-    $('trail-picker').addEventListener('click',e=>{const button=e.target.closest('[data-world]');if(!button)return;this.selectedWorld=button.dataset.world;this.engine.load(this.selectedWorld);this.engine.setPhase('title');this.renderTrails();this.audio.setMode('title',this.selectedWorld);this.audio.cue('click');});
+    $('trail-picker').addEventListener('click',e=>{const button=e.target.closest('[data-world]');if(!button)return;$('trail-dialog').close();void this.start(button.dataset.world);});
     document.addEventListener('keydown',e=>this.keyDown(e));
     document.addEventListener('keyup',e=>this.keyUp(e));
     window.addEventListener('blur',()=>this.clearControls());
@@ -88,7 +115,18 @@ export class QuestApp {
       button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);
     });
   }
+  petFox(){
+    const e=this.engine;
+    if(!e.renderer?.fox || performance.now()-(this.lastPet??-1000)<650)return;
+    this.lastPet=performance.now();
+    e.renderer.fox.cheer();
+    this.audio.cue('yip');
+    e.burst(e.player.x+17,e.player.y,12,['#ff5889','#fff2c9','#ffb6ca']);
+  }
+  focusGame(){ $(this.engine.renderer?'trail-canvas':'game-canvas').focus({preventScroll:true}); }
   keyDown(e) {
+    if (document.querySelector('.small-dialog[open]') || e.metaKey || e.altKey || e.ctrlKey) return;
+    if(this.hunt.active){this.hunt.keyDown(e);return;}
     if(this.phase==='library'||this.phase==='bridge-puzzle')return;
     if(this.phase==='side-quest'){
       if(!e.repeat&&(e.key==='1'||e.key==='2')&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
@@ -97,10 +135,20 @@ export class QuestApp {
       return;
     }
     if(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement || e.target.isContentEditable)return;
+    if(this.phase==='lesson'&&this.scroll.gates.active){
+      this.scroll.gates.keyDown(e);
+      return;
+    }
     if(e.target instanceof HTMLButtonElement&&['Enter',' '].includes(e.key))return;
     const key=e.key.toLowerCase();
     if(key==='escape'){e.preventDefault();if(this.phase==='lesson')this.closeLesson();else if(this.phase==='guide')this.closeGuide();else if(this.phase==='playing')this.pause();else if(this.phase==='pause')this.resume();return;}
     if(this.phase==='lesson'){
+      if(e.repeat)return;
+      if(this.quizState==='puzzle'&&/^[1-5]$/.test(key)){
+        e.preventDefault();
+        $('puzzle-tiles').children[Number(key)-1]?.click();
+        return;
+      }
       if(['1','2','3'].includes(key)&&this.quizState==='question'){e.preventDefault();this.answer(Number(key)-1);}
       if(key==='enter'&&!e.repeat){e.preventDefault();if(this.quizState==='teach')this.showQuestion();else if(['correct','wrong'].includes(this.quizState))this.continueLesson();}
       return;
@@ -109,6 +157,12 @@ export class QuestApp {
     if(key==='m'&&!e.repeat){e.preventDefault();this.togglePreference('music');return;}
     if(this.phase==='title'&&key==='enter'&&!e.repeat){e.preventDefault();this.start(this.selectedWorld);return;}
     if(this.phase!=='playing')return;
+    if (this.engine.renderer) {
+      if(key==='f'&&!e.repeat){e.preventDefault();this.petFox();return;}
+      const controls={arrowup:'right',w:'right',arrowdown:'left',s:'left',arrowleft:'west',a:'west',arrowright:'east',d:'east'};
+      if (controls[key]) {e.preventDefault();this.engine.input[controls[key]]=true;return;}
+      if (key==='enter'&&!e.repeat){e.preventDefault();this.engine.interact();return;}
+    }
     if(['arrowleft','arrowright','arrowup','arrowdown',' ','a','d','w','e','k','shift'].includes(key))e.preventDefault();
     if(key==='a'||key==='arrowleft')this.engine.input.left=true;
     if(key==='d'||key==='arrowright')this.engine.input.right=true;
@@ -117,19 +171,43 @@ export class QuestApp {
     if(!e.repeat&&['k','shift'].includes(key))this.engine.input.dashPressed=true;
     if(!e.repeat&&key==='e')this.engine.interact();
   }
-  keyUp(e) { const key=e.key.toLowerCase();if(key==='a'||key==='arrowleft')this.engine.input.left=false;if(key==='d'||key==='arrowright')this.engine.input.right=false; }
-  clearControls(){this.engine.clearInput();document.querySelectorAll('[data-control]').forEach(b=>b.classList.remove('pressed'));}
+  keyUp(e) {
+    if(this.hunt.active)this.hunt.keyUp(e);
+    if(this.scroll.gates.active)this.scroll.gates.keyUp(e);
+    const key=e.key.toLowerCase(), input=this.engine.input;
+    if(this.engine.renderer){
+      if(['a','arrowleft'].includes(key)) input.west=false;
+      if(['d','arrowright'].includes(key)) input.east=false;
+      if(['w','arrowup'].includes(key)) input.right=false;
+      if(['s','arrowdown'].includes(key)) input.left=false;
+    } else {
+      if(['a','arrowleft'].includes(key)) input.left=false;
+      if(['d','arrowright'].includes(key)) input.right=false;
+    }
+  }
+  clearControls(){this.scroll.gates.release();this.hunt.release();this.engine.clearInput();this.releaseStick?.();document.querySelectorAll('[data-control]').forEach(b=>b.classList.remove('pressed'));}
   setPhase(phase) {
     this.phase=phase;this.engine.setPhase(phase);this.clearControls();document.body.classList.toggle('is-title',phase==='title');
-    $('title-screen').hidden=phase!=='title';$('pause-screen').hidden=phase!=='pause';$('win-screen').hidden=phase!=='win';$('hud').hidden=phase==='title';
+    const isTitle = phase==='title';
+    if (isTitle || phase==='playing') this.inRun = !isTitle;
+    document.body.classList.toggle('playing',phase==='playing');
+    $('title-screen').hidden=!!this.inRun;
+    $('game-canvas').hidden=!this.inRun||!!this.engine.renderer;
+    $('trail-canvas').hidden=!this.inRun||!this.engine.renderer;
+    if (phase!=='playing') {
+      $('world-banner').hidden = true;
+      $('toast').hidden = true;
+    }
+    this.engine.lastFrame=0;
+    $('pause-screen').hidden=phase!=='pause';$('win-screen').hidden=phase!=='win';$('hud').hidden=phase==='title';
     $('pause-button').disabled=!['playing','pause'].includes(phase);$('interact-button').hidden=true;
     this.audio.setMode(phase,this.engine.world.id);this.updateHUD();
   }
   async start(id) {
     this.customRun=null;this.lessonStore=this.store;
     this.selectedWorld=id;this.engine.start(id);this.store.value.lastWorld=id;this.store.save();this.setPhase('playing');
-    $('game-canvas').focus({preventScroll:true});this.showWorldBanner();this.setFeature(findLesson(WORLD_LESSONS[id][0]));
-    await this.audio.unlock();this.audio.setMode('playing',id);this.audio.cue('shrine');
+    this.focusGame();this.showWorldBanner();
+    await this.audio.unlock();if(this.phase==='playing')this.audio.cue('shrine');
     this.announce(`${this.engine.world.name}. Move, double jump, and visit three lesson shrines.`);
     if(!this.store.available)this.toast('Practice will stay for this session; browser storage is unavailable.');
   }
@@ -137,9 +215,9 @@ export class QuestApp {
   async startPack(record,theme){
     this.libraryUI.hide();if($('guide-dialog').open)$('guide-dialog').close();
     this.customRun={record,theme,store:this.libraryUI.library.progress(record)};this.lessonStore=this.customRun.store;
-    this.engine.start(makePracticeWorld(record,theme));this.setPhase('playing');this.renderDiscoveries();
-    $('game-canvas').focus({preventScroll:true});this.showWorldBanner();this.setFeature(packLessons(record)[0]);
-    await this.audio.unlock();this.audio.setMode('playing',theme);this.audio.cue('shrine');
+    this.engine.start(makePracticeWorld(record,theme));this.setPhase('playing');
+    this.focusGame();this.showWorldBanner();
+    await this.audio.unlock();if(this.phase==='playing')this.audio.cue('shrine');
     this.announce(`${record.packet.title}. Custom practice. Visit three lesson shrines.`);
   }
   async restartCurrent(){
@@ -155,23 +233,30 @@ export class QuestApp {
     if($('guide-dialog').open)$('guide-dialog').close();
     this.setPhase('library');this.libraryUI.open();this.audio.cue('click');
   }
-  closeLibrary(){this.libraryUI.hide();this.setPhase(this.phaseBeforeLibrary||'title');(this.phase==='playing'?$('game-canvas'):$('library-button')).focus({preventScroll:true});}
-  home(){if($('lesson-dialog').open)$('lesson-dialog').close();if($('guide-dialog').open)$('guide-dialog').close();if($('waterwheel-dialog').open)$('waterwheel-dialog').close();this.sentenceUI.close();this.libraryUI.hide();this.lesson=null;this.customRun=null;this.lessonStore=this.store;this.selectedWorld=this.store.value.lastWorld;this.engine.load(this.selectedWorld);this.setPhase('title');this.renderTrails();this.renderDiscoveries();this.setFeature(findLesson(WORLD_LESSONS[this.selectedWorld][0]));$('start-button').focus({preventScroll:true});}
+  closeLibrary(){this.libraryUI.hide();this.setPhase(this.phaseBeforeLibrary||'title');if(this.phase==='playing')this.focusGame();else if(this.phase==='title')$('library-button').focus();}
+  home(){if($('lesson-dialog').open)$('lesson-dialog').close();if($('guide-dialog').open)$('guide-dialog').close();if($('waterwheel-dialog').open)$('waterwheel-dialog').close();this.sentenceUI.close();this.libraryUI.hide();this.lesson=null;this.customRun=null;this.lessonStore=this.store;this.selectedWorld=this.store.value.lastWorld;this.engine.load(this.selectedWorld);this.setPhase('title');this.renderTrails();$('start-button').focus({preventScroll:true});}
   pause(){if(this.phase!=='playing')return;this.setPhase('pause');$('resume-button').focus({preventScroll:true});this.audio.cue('click');}
-  resume(){if(this.phase!=='pause')return;this.setPhase('playing');$('game-canvas').focus({preventScroll:true});void this.audio.unlock();}
-  showWorldBanner(){const w=this.engine.world;$('banner-kicker').textContent=w.kicker;$('banner-title').textContent=w.name;$('banner-subtitle').textContent=w.subtitle;const el=$('world-banner');el.hidden=true;void el.offsetWidth;el.hidden=false;clearTimeout(this.bannerTimer);this.bannerTimer=setTimeout(()=>el.hidden=true,3300);}
+  resume(){if(this.phase!=='pause')return;this.setPhase('playing');this.focusGame();void this.audio.unlock();}
+  showWorldBanner(){
+    const w = this.engine.world;
+    $('banner-kicker').textContent=this.customRun?'MY LESSONS':('TRAIL 0'+(WORLDS.indexOf(getWorld(w.id))+1));
+    $('banner-title').textContent=w.name;
+    $('banner-subtitle').textContent=this.engine.renderer?'Follow the sparks. Restore three shrine words.':'Classic mode · Run right to visit the shrines.';
+    $('world-banner').hidden=false;
+    clearTimeout(this.bannerTimer); this.bannerTimer=setTimeout(()=>$('world-banner').hidden=true,2700);
+  }
   renderTrails(){
     const stamps=this.store.value.stamps;
     $('trail-picker').innerHTML=WORLDS.map((world,i)=>{
       const subtitle=world.waterwheel&&stamps.includes(MILL_STAMP)?'✦ mill stamp earned':world.sentenceBridge&&stamps.includes(SENTENCE_STAMP)?'✦ sentence stamp earned':world.kicker.toLowerCase();
-      return `<button class="trail-option ${world.id===this.selectedWorld?'selected':''}" data-world="${world.id}" aria-pressed="${world.id===this.selectedWorld}"><span class="trail-number">0${i+1}</span><span><strong>${escapeHTML(world.name)}</strong><small>${escapeHTML(subtitle)}</small></span><span class="trail-check">${this.store.value.worlds[world.id]?.completed?'✦':'↗'}</span></button>`;
+      return `<button class="trail-option" data-world="${world.id}"><span class="trail-number">0${i+1}</span><span><strong>${escapeHTML(world.name)}</strong><small>${escapeHTML(subtitle)}</small></span><span class="trail-check">${this.store.value.worlds[world.id]?.completed?'✦':'→'}</span></button>`;
     }).join('');
   }
   learningText(text){return learningText(text,this.store.value.preferences.language);}
   toggleLanguage(){
     this.store.setPreference('language',this.store.value.preferences.language==='en'?'ne':'en');
     this.renderLanguage();this.audio.cue('click');
-    if(this.phase==='playing')$('game-canvas').focus({preventScroll:true});
+    if(this.phase==='playing')this.focusGame();
     this.announce(`Learning hints switched to ${this.store.value.preferences.language==='en'?'English':'Nepalish'}.`);
   }
   renderLanguage(){
@@ -180,8 +265,7 @@ export class QuestApp {
       button.textContent=button.dataset.compact?(ne?'NE':'EN'):`Hints: ${name} ⇄`;
       button.setAttribute('aria-label',`Learning hints: ${name}. Switch to ${next}.`);button.title=`Learning hints: ${name}. Switch to ${next}.`;
     });
-    for(const id of ['notes-description','lesson-hook','quiz-hint','question-support'])$(id).lang=ne?'ne-Latn':'en';
-    if(this.featureLesson){$('notes-description').textContent=this.learningText(this.featureLesson.hook);$('notes-description').lang=ne&&this.featureLesson.hook.ne?'ne-Latn':'en';}
+    for(const id of ['lesson-hook','quiz-hint','question-support'])$(id).lang=ne?'ne-Latn':'en';
     $('lesson-language-note').hidden=!this.lesson||!ne||Boolean(this.lesson.hook.ne);
     if(this.lesson){
       $('lesson-hook').textContent=this.learningText(this.lesson.hook);$('quiz-hint').textContent=this.learningText(this.lesson.hook);
@@ -189,26 +273,31 @@ export class QuestApp {
       const support=this.learningText(this.question?.support);$('question-support').textContent=support;$('question-support').hidden=!support;
       $('question-support').lang=ne&&this.question?.support?.ne?'ne-Latn':'en';
     }
+    if(this.scroll.gates.active)this.scroll.gates.renderHint();
     if(this.phase==='side-quest')this.renderWaterwheelHint();
     if(this.phase==='bridge-puzzle')this.sentenceUI.renderHint();
   }
   togglePreference(key){const value=!this.store.value.preferences[key];this.store.setPreference(key,value);this.renderPreferences();void this.audio.unlock();if(key!=='sound'||value)this.audio.cue('click');}
   renderPreferences(){
     this.renderLanguage();
-    const p=this.store.value.preferences;this.audio.configure(p);this.engine.effects=p.effects&&!this.motionQuery.matches;
+    const p=this.store.value.preferences;this.audio.configure(p);this.syncMute();this.engine.effects=p.effects&&!this.motionQuery.matches;
     document.body.classList.toggle('reduced-motion',!this.engine.effects);
     for(const [key,label] of [['music','music'],['sound','sound effects'],['effects','visual effects']]){const el=$(key==='effects'?'fx-button':`${key}-button`);const enabled=key==='effects'?this.engine.effects:p[key];el.setAttribute('aria-pressed',String(enabled));el.setAttribute('aria-label',`${enabled?'Turn off':'Turn on'} ${label}`);}
     $('fx-button').disabled=this.motionQuery.matches;$('fx-button').title=this.motionQuery.matches?'Reduced motion follows your system setting':'Visual effects';
   }
   engineEvent(type,data){
     if(!this.engine)return;
+    if (type==='coin' || type==='jump' || type==='bounce') $('world-banner').hidden=true;
     if(type==='lesson'){this.openLesson(data.lessonId,{source:'shrine'});return;}
     if(type==='waterwheel'){this.openWaterwheelQuest();return;}
     if(type==='sentence-bridge'){
       if(data.remaining){
         this.toast(`Find ${data.remaining} more paper ${data.remaining===1?'tile':'tiles'} before building. Look back along this bank and above the trail.`);
       }else{
-        this.setPhase('bridge-puzzle');this.sentenceUI.open(this.engine.sentenceBridge.site);this.audio.cue('shrine');
+        this.setPhase('bridge-puzzle');
+        const site=this.engine.sentenceBridge.site;
+        if(this.engine.renderer)this.hunt.open(site);
+        else {this.sentenceUI.open(site);this.audio.cue('shrine');}
       }
       return;
     }
@@ -224,17 +313,26 @@ export class QuestApp {
     }
     if(type==='toast'){this.toast(data.message);return;}
     if(type==='win'){this.showWin(data);this.audio.cue('win');return;}
+    if(type==='foxfire'){
+      this.audio.cue('foxfire');
+      this.toast('Foxfire! Pull in sparks and dash through slimes.');
+    }
     if(type==='jump')this.audio.cue(data.double?'double':'jump');
     else if(type==='bounce'){this.audio.cue('double');this.toast('Spring boost! Tap jump again to reach the high sparks.');}
-    else if(['dash','coin','hurt','stomp'].includes(type))this.audio.cue(type);
-    else if(type==='learned'){this.renderDiscoveries();this.toast(data.fresh?'Path open! Memory boost doubles your word sparks.':'Memory refreshed. Enjoy a little boost.');}
+    else if(['dash','coin','hurt','stomp'].includes(type))this.audio.cue(type,data?.combo);
+    else if(type==='learned'){this.restored=data.fresh;}
     this.updateHUD();
   }
   updateHUD(){
     const s=this.engine.snapshot();const w=this.engine.world;
-    $('hud-kicker').textContent=this.customRun?'CUSTOM PACK':`TRAIL 0${WORLDS.findIndex(world=>world.id===w.id)+1} · ${w.kicker}`;$('hud-world').textContent=w.name;
+    this.audio.energy=s.shrines;
+    $('hud-kicker').textContent=this.customRun?'CUSTOM PACK':'TRAIL 0'+(WORLDS.findIndex(world=>world.id===w.id)+1);
+    $('hud-world').textContent=w.name;
+    $('distance').style.transform='scaleX('+Math.min(1,this.engine.player.x / w.portal.x)+')';
+    document.querySelectorAll('.route b').forEach((node,i)=>node.classList.toggle('lit',i<s.shrines));
     $('hearts').textContent=Array.from({length:3},(_,i)=>i<s.health?'♥':'♡').join(' ');$('hearts').setAttribute('aria-label',`${s.health} hearts`);
-    $('shrines-count').textContent=`${s.shrines} / ${w.shrines.length} shrines`;$('score').textContent=String(s.score).padStart(6,'0');$('coins-count').textContent=s.coins;$('combo').textContent=s.combo>=3?`×${s.combo}`:'';$('boost-indicator').hidden=s.boost<=0||this.phase!=='playing';
+    $('shrines-count').textContent=`${s.shrines} / ${w.shrines.length} shrines`;$('score').textContent=String(s.score).padStart(6,'0');$('coins-count').textContent=s.coins;$('combo').textContent=s.combo>=3?`×${s.combo}`:'';$('boost-indicator').hidden=!(s.boost||s.foxfire)||this.phase!=='playing';
+    $('boost-indicator').textContent=[s.foxfire?'FOXFIRE '+Math.ceil(s.foxfire)+'s':'',s.boost?'2× SPARKS '+Math.ceil(s.boost)+'s':''].filter(Boolean).join(' · ');
     const bridge=this.engine.sentenceBridge, tileCount=$('sentence-tile-count');
     tileCount.hidden=!bridge;
     if(bridge)tileCount.textContent=bridge.built?'Sentence Bridge built':`${bridge.found.size} / ${bridge.site.tiles.length} paper tiles`;
@@ -244,13 +342,14 @@ export class QuestApp {
       const labels={waterwheel:'Talk to the mill keeper','sentence-bridge':target.remaining?'Read the bridge sign':'Build Sentence Bridge',portal:target.ready?'Enter the next adventure':'Find all the shrines'};
       $('interact-button').querySelector('span').textContent=labels[target.type]||`${target.solved?'Review':'Explore'} ${this.findLesson(target.lessonId)?.title||'lesson'}`;
     }
-    if(this.phase==='playing')$('status-line').textContent=target?.type==='sentence-bridge'?'Optional quest: collect paper tiles to build a crossing.':target?.type==='waterwheel'?'Optional quest: the waterwheel has stopped.':target?.type==='shrine'?'A little discovery is waiting. Press E or tap the shrine button.':s.shrines===w.shrines.length?'The exit portal is glowing. Follow the golden light.':'A / D move · Space double jump · Shift dash · E learn · Esc pause';
-    else if(this.phase==='title')$('status-line').textContent='Pick a trail. Follow the sparks.';
-    else if(['lesson','guide','library','side-quest','bridge-puzzle','pause'].includes(this.phase))$('status-line').textContent='Trail paused. A little understanding goes a long way.';
+    const line = this.engine.renderer ? 'W A S D   Move      Space   Double jump      Shift   Dash      E   Interact' : '← →   Move      Space   Double jump      Shift   Dash      E   Interact';
+    $('status-line').textContent = this.engine.elapsed<12 ? line : '';
   }
   closeSentenceBridge(){
-    if(!this.sentenceUI.dialog.open)return;
-    this.sentenceUI.close();this.setPhase('playing');$('game-canvas').focus({preventScroll:true});
+    if(this.hunt.active&&this.hunt.site)this.hunt.leave();
+    else if(this.sentenceUI.dialog.open)this.sentenceUI.close();
+    else return;
+    this.setPhase('playing');this.focusGame();
     if(this.engine.sentenceBridge?.built){
       this.engine.celebrateSentenceBridge();
       this.toast('Bridge built! Cross to the far bank for the Sentence Stamp.');
@@ -285,70 +384,95 @@ export class QuestApp {
   }
   closeWaterwheelQuest(){
     if(!$('waterwheel-dialog').open)return;
-    $('waterwheel-dialog').close();this.setPhase('playing');$('game-canvas').focus({preventScroll:true});
-    if(this.engine.waterwheel?.repaired)this.toast('Hop onto the lift to your left. It moves when you land on it!');
+    $('waterwheel-dialog').close();this.setPhase('playing');this.focusGame();
+    if(this.engine.waterwheel?.repaired)this.toast(this.engine.renderer?'Jump onto the lift behind you on the right.':'Hop onto the lift to your left. It moves when you land on it!');
   }
-  setFeature(lesson){if(!lesson)return;this.featureLesson=lesson;$('feature-glyph').textContent=lesson.title.length>6?'文':lesson.title;$('feature-kind').textContent=lesson.kind==='grammar'?'GRAMMAR · CONNECTIONS':'KANJI · A SMALL IDEA';$('feature-reading').textContent=lesson.romaji;$('feature-meaning').textContent=lesson.meaning;$('notes-title').textContent=lesson.kind==='grammar'?'Make ideas connect.':'A word opens a path.';$('notes-description').textContent=this.learningText(lesson.hook);$('notes-tip').textContent='A good guess is a start. Read the explanation, try a sentence, then let Quest carry it into the world.';}
-  renderDiscoveries(){const ids=this.customRun?packLessons(this.customRun.record).map(lesson=>lesson.id):campaignIds;const progress=this.customRun?this.customRun.store.value:this.store.value;const count=progress.discovered.filter(id=>ids.includes(id)).length;$('discovery-count').textContent=`${count} / ${ids.length}`;$('discovery-meter').style.width=`${count/ids.length*100}%`;}
   openLesson(id,{source='shrine',store=null}={}) {
     const lesson=this.findLesson(id);if(!lesson)return;
     this.lessonStore=store||(source==='shrine'&&this.customRun?this.customRun.store:this.store);
-    this.lessonReturn=source==='library'?'library':source==='guide'?'guide':this.phase;this.lessonSource=source;this.lesson=lesson;this.question=null;this.hinted=true;this.quizState='teach';
-    if($('guide-dialog').open)$('guide-dialog').close();this.setPhase('lesson');this.setFeature(lesson);
-    $('lesson-kind').textContent=lesson.kind==='grammar'?'GRAMMAR SHRINE':'KANJI SHRINE';$('lesson-title').textContent=lesson.title;$('lesson-kana').textContent=lesson.kana;$('lesson-romaji').textContent=lesson.romaji;$('lesson-meaning').textContent=lesson.meaning;
-    $('lesson-hook').textContent=this.learningText(lesson.hook);$('lesson-explanation').textContent=lesson.explanation;const example=lesson.examples[0];$('example-japanese').textContent=example.japanese;$('example-romaji').textContent=example.romaji;$('example-english').textContent=example.english;
-    $('lesson-teach').hidden=false;$('lesson-quiz').hidden=true;$('listen-button').hidden=!this.voice;
-    this.renderLanguage();$('lesson-dialog').showModal();$('lesson-dialog').scrollTop=0;$('close-lesson-button').focus({preventScroll:true});
-    this.audio.cue('shrine');this.announce(`${lesson.title}, ${lesson.romaji}. ${lesson.meaning}.`);
+    this.lessonReturn=source==='library'?'library':source==='guide'?'guide':this.phase;this.lessonSource=source;this.lesson=lesson;this.restored=null;this.question=null;this.hinted=true;this.quizState='teach';
+    if($('guide-dialog').open)$('guide-dialog').close();this.setPhase('lesson');
+    this.scroll.open();
   }
-  showQuestion(){
-    const attempts=this.lessonStore.value.attempts.filter(a=>a.lessonId===this.lesson.id).length;this.question=this.lesson.questions[attempts%this.lesson.questions.length];this.quizState='question';
-    $('lesson-teach').hidden=true;$('lesson-quiz').hidden=false;$('question-prompt').textContent=this.question.prompt;
-    $('question-context').textContent=this.question.context||'';$('question-context').hidden=!this.question.context;$('question-romaji').textContent=this.question.romaji||'';$('question-romaji').hidden=!this.question.romaji;const support=this.learningText(this.question.support);$('question-support').textContent=support;$('question-support').hidden=!support;
-    this.renderLanguage();$('answer-feedback').hidden=true;$('continue-button').hidden=true;$('quiz-hint').hidden=true;$('hint-button').hidden=false;
-    $('answer-choices').innerHTML=this.question.choices.map((choice,i)=>`<button class="answer-choice" data-answer="${i}"><span class="choice-key">${i+1}</span><span>${escapeHTML(choice.text)}${choice.note?`<small>${escapeHTML(choice.note)}</small>`:''}</span></button>`).join('');
-    $('answer-choices').querySelectorAll('button').forEach((button,i)=>button.addEventListener('click',()=>this.answer(i)));
-    $('lesson-dialog').scrollTop=0;$('answer-choices').querySelector('button').focus({preventScroll:true});this.audio.cue('click');
-  }
-  answer(index){
-    if(this.quizState!=='question'||index<0||index>=this.question.choices.length)return;
-    const correct=index===this.question.answer;this.quizState=correct?'correct':'wrong';
-    this.lessonStore.attempt({lessonId:this.lesson.id,questionId:this.question.id,selected:index,correct,hinted:this.hinted});
-    const buttons=$('answer-choices').querySelectorAll('button');buttons.forEach((button,i)=>{button.disabled=true;if(i===this.question.answer)button.classList.add('correct');if(i===index&&!correct)button.classList.add('wrong');});
-    const feedback=$('answer-feedback');feedback.hidden=false;feedback.className=`answer-feedback pop${correct?'':' is-wrong'}`;feedback.innerHTML=`<strong>${correct?'✦ That connection is yours.':'↳ Almost. Here is the useful distinction.'}</strong>${escapeHTML(this.question.why)}`;
-    $('hint-button').hidden=true;$('continue-button').hidden=false;$('continue-button').innerHTML=correct?`Got it. ${this.lessonSource==='shrine'?"Let's jump!":this.lessonSource==='library'?'Back to My Lessons':"Back to the guide"} <span>→</span>`:'Try a fresh question <span>↻</span>';
-    this.audio.cue(correct?'correct':'wrong');this.renderDiscoveries();
-    if(correct&&this.lessonSource==='shrine')this.engine.learn(this.lesson.id);
-    if(correct)this.engine.burst(this.engine.player.x+17,this.engine.player.y,35,['#7af5cf','#ffe49b']);
-    this.announce(correct?`Correct. ${this.question.why}`:`Let's review. ${this.question.why}`);
-    $('continue-button').focus({preventScroll:true});feedback.scrollIntoView({block:'nearest',behavior:this.engine.effects?'smooth':'instant'});
-  }
+  showQuestion(){this.scroll.trial();}
+  answer(index){this.scroll.answer(index);}
   continueLesson(){if(this.quizState==='wrong'){this.hinted=true;this.showQuestion();return;}if(this.quizState==='correct')this.closeLesson();}
-  closeLesson(){if(!$('lesson-dialog').open)return;$('lesson-dialog').close();if(globalThis.speechSynthesis)speechSynthesis.cancel();const destination=this.lessonReturn;this.lesson=null;if(destination==='library'){this.setPhase('library');this.libraryUI.open();}else if(destination==='guide'){this.setPhase('guide');this.renderGuide();$('guide-dialog').showModal();$('close-guide-button').focus({preventScroll:true});}else{this.setPhase(destination==='win'?'win':destination==='title'?'title':'playing');$('game-canvas').focus({preventScroll:true});}}
+  closeLesson(){if(!$('lesson-dialog').open)return;this.scroll.gates.leave();$('lesson-dialog').close();if(globalThis.speechSynthesis)speechSynthesis.cancel();const destination=this.lessonReturn;this.lesson=null;if(destination==='library'){this.setPhase('library');this.libraryUI.open();}else if(destination==='guide'){this.setPhase('guide');this.renderGuide();$('guide-dialog').showModal();$('close-guide-button').focus({preventScroll:true});}else{this.setPhase(destination==='win'?'win':destination==='title'?'title':'playing');this.focusGame();
+    if (this.restored!=null && this.phase==='playing') {
+      if(this.scroll.fire)this.engine.foxfire=4;
+      this.audio.cue('restore');
+      this.toast(this.scroll.fire?'Foxfire for 4 seconds · Double sparks for 8!':this.restored ? 'Shrine restored · Double sparks for 8 seconds!' : 'Word recalled · Double sparks!');
+      this.restored=null;
+    }
+  }}
   openGuide(){if(['lesson','side-quest','bridge-puzzle'].includes(this.phase))return;this.phaseBeforeGuide=this.phase;this.setPhase('guide');this.renderGuide();$('guide-dialog').showModal();$('close-guide-button').focus({preventScroll:true});this.audio.cue('click');}
-  closeGuide(){if(!$('guide-dialog').open)return;$('guide-dialog').close();this.setPhase(this.phaseBeforeGuide||'title');if(this.phase==='playing')$('game-canvas').focus({preventScroll:true});else if(this.phase==='title')$('start-button').focus({preventScroll:true});}
+  closeGuide(){if(!$('guide-dialog').open)return;$('guide-dialog').close();this.setPhase(this.phaseBeforeGuide||'title');if(this.phase==='playing')this.focusGame();else if(this.phase==='title')$('start-button').focus({preventScroll:true});}
+  renderWardrobe(){
+    if(!this.engine.renderer)return;
+    const n=starCount(this.store.value),scarf=equipped(this.store.value);
+    const next=SCARVES.find(item=>item.need>n);
+    $('scarf-name').textContent=`Quest’s scarf · ${scarf.name}`;
+    $('scarf-goal').textContent=next?`${next.need-n} more ${next.need-n===1?'star':'stars'} to unlock ${next.name}`:'Every color unlocked!';
+    $('scarf-colors').innerHTML=SCARVES.map(({name,base,dark,light,need},i)=>
+      `<button data-scarf="${i}" style="--base:${base};--fold:${dark};--glint:${light}" title="${name} · ${need} stars"
+        aria-label="${name} scarf, ${need} stars" aria-pressed="${scarf===SCARVES[i]}" ${need>n?'disabled':''}><span>${need>n?need:scarf===SCARVES[i]?'✓':''}</span></button>`).join('');
+  }
   renderGuide(){
+    this.renderWardrobe();
     $('mill-stamp').hidden=!this.store.value.stamps.includes(MILL_STAMP);
     $('sentence-stamp').hidden=!this.store.value.stamps.includes(SENTENCE_STAMP);
-    const stats=practiceStats(this.store.value);$('guide-summary').innerHTML=`<div class="guide-stat"><strong>${stats.discoveries}</strong><span>practice discoveries</span></div><div class="guide-stat"><strong>${stats.correct} / ${stats.tries}</strong><span>practice hits</span></div><div class="guide-stat"><strong>${Object.values(this.store.value.worlds).filter(w=>w.completed).length} / 3</strong><span>trails cleared</span></div>`;
-    $('guide-filters').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.filter===this.guideFilter));
+    const stats=practiceStats(this.store.value);
+    const stars=starCount(this.store.value);
+    $('guide-summary').innerHTML=`<div class="guide-stat"><strong>${stars} / ${LESSONS.length*3}</strong><span>stars collected</span></div><div class="guide-stat"><strong>${stats.discoveries} / ${LESSONS.length}</strong><span>scrolls found</span></div><div class="guide-stat"><strong>${stats.correct} / ${stats.tries}</strong><span>practice hits</span></div>`;
+    $('guide-filters').querySelectorAll('button').forEach(button=>{
+      const active=button.dataset.filter===this.guideFilter;
+      button.classList.toggle('active',active);
+      button.setAttribute('aria-pressed',String(active));
+    });
     const lessons=LESSONS.filter(l=>this.guideFilter==='all'||this.guideFilter===l.kind||(this.guideFilter==='discovered'&&this.store.value.discovered.includes(l.id)));
-    $('guide-grid').innerHTML=lessons.length?lessons.map(lesson=>{const discovered=this.store.value.discovered.includes(lesson.id);const tries=this.store.value.attempts.filter(a=>a.lessonId===lesson.id).length;return `<button class="guide-entry" data-lesson="${lesson.id}"><div class="guide-word" lang="ja">${escapeHTML(lesson.title)}</div><div class="guide-romaji">${escapeHTML(lesson.romaji)}</div><div class="guide-meaning">${escapeHTML(lesson.meaning)}</div><span class="entry-badge ${discovered?'':'locked'}">${discovered?`✦ PRACTICED · ${tries} ${tries===1?'TRY':'TRIES'}`:'↗ READY TO EXPLORE'}</span></button>`;}).join(''):'<p class="guide-intro">A glowing shrine is a good place to begin. Your discoveries will appear here.</p>';
+    $('guide-grid').innerHTML=lessons.length?lessons.map(l=>collectionCard(l,this.store.value)).join(''):'<p class="guide-intro">Answer a shrine challenge to collect your first star.</p>';
   }
   showWin(summary){
     (this.customRun?.store||this.store).complete(this.engine.world.id,summary);this.setPhase('win');const w=this.engine.world,index=WORLDS.findIndex(world=>world.id===w.id);
-    $('win-kicker').textContent=`${w.name.toUpperCase()} · CLEARED`;$('win-heading').textContent=index===2?'You lit up the grammar sky.':'Words became a path.';
+    $('win-kicker').textContent=`${w.name.toUpperCase()} · CLEARED`;$('win-heading').textContent=index===2?'The mountain sings again.':'Three words returned.';
     $('win-message').textContent=`Three useful ideas, a little courage, and ${summary.coins} word sparks. Carry those connections into your next adventure.`;
     $('win-stats').innerHTML=`<div><strong>${summary.score}</strong><span>TRAIL SCORE</span></div><div><strong>3 / 3</strong><span>SHRINES</span></div><div><strong>${summary.bestCombo}×</strong><span>BEST COMBO</span></div>`;
     if(this.customRun){$('win-heading').textContent='Your lessons became a path.';$('win-message').textContent=`Three personal discoveries and ${summary.coins} word sparks. Your pack practice is saved separately from the campaign.`;}
     $('next-button').textContent=this.customRun?'My lesson packs →':index===WORLDS.length-1?'Adventure again ↻':'Next adventure →';$('next-button').focus({preventScroll:true});this.renderTrails();this.announce(`${w.name} cleared. All lesson shrines discovered.`);
   }
   findVoice(){this.voice=globalThis.speechSynthesis?.getVoices().find(v=>v.lang.toLowerCase().startsWith('ja'))||null;if(this.lesson)$('listen-button').hidden=!this.voice;}
-  listen(){if(!this.voice||!this.lesson)return;speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(this.lesson.examples[0].japanese);utterance.voice=this.voice;utterance.lang='ja-JP';utterance.rate=.82;utterance.volume=.8;speechSynthesis.speak(utterance);}
+  listen(){if(!this.voice||!this.lesson)return;speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(this.scroll.current.japanese);utterance.voice=this.voice;utterance.lang='ja-JP';utterance.rate=.82;utterance.volume=.8;speechSynthesis.speak(utterance);}
   exportPractice(){const payload={game:'Quest: Kotoba Trail',sessionKind:this.qa?'automated-qa':'player-practice',exportedAt:new Date().toISOString(),evidenceNote:'Game practice follows teaching. Discoveries are practice milestones, not proof of unaided mastery. This file records game practice only and does not update an external study log.',...this.store.value};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const anchor=document.createElement('a');anchor.href=url;anchor.download=`quest-practice-${new Date().toISOString().slice(0,10)}.json`;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);this.audio.cue('click');}
   toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(this.toastTimer);this.toastTimer=setTimeout(()=>$('toast').hidden=true,3400);}
   announce(message){$('announcer').textContent=message;}
-  frame(time){this.engine.tick(time);if(time-this.lastHUD>90){this.updateHUD();this.lastHUD=time;}if(this.phase==='title'){const ctx=$('title-character').getContext('2d');ctx.clearRect(0,0,200,210);this.atlas.draw(ctx,{x:82,y:31,width:36,height:144,state:'idle',time:this.engine.time});}requestAnimationFrame(this.frame);}
+  frame(time){
+    if (!document.hidden) {
+      if(this.hunt.active)this.hunt.frame(time);
+      else if(this.phase==='lesson')this.scroll.frame(time);
+      if(this.phase==='title') this.wind(time,this.engine.effects&&!document.querySelector('dialog[open]'));
+      if(this.inRun && !this.scroll.gates.active && !this.hunt.active && (this.phase==='playing'||this.phase==='win'||this.redraw)) {
+        this.redraw=false;
+        this.engine.tick(time);
+        if (time-this.lastHUD>100) {this.updateHUD();this.lastHUD=time;}
+      }
+    }
+    requestAnimationFrame(this.frame);
+  }
 }
 
-export const app = new QuestApp();
+async function loadRenderer() {
+  if (new URLSearchParams(location.search).has('classic')) return null;
+  const canvas = $('trail-canvas');
+  const context = canvas.getContext('webgl2',{ antialias:true, alpha:false, powerPreference:'high-performance' });
+  if (!context) return null;
+  try {
+    const { TrailRenderer } = await import('./scene/trail.mjs');
+    return new TrailRenderer(canvas,context);
+  } catch (error) {
+    console.warn('Starting with the classic renderer.',error);
+    return null;
+  }
+}
+
+export const app = new QuestApp(await loadRenderer());
+window.addEventListener('resize',()=>app.redraw=true);

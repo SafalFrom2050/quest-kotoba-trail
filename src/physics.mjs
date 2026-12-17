@@ -52,7 +52,7 @@ export function stepPlayer(p, input, platforms, dt) {
     events.push({ type: 'dash' });
   }
   if (p.dashTimer > 0) { p.dashTimer = Math.max(0, p.dashTimer - dt); p.vx = p.direction * PHYSICS.dashSpeed; }
-  else p.vx = approach(p.vx, direction * PHYSICS.speed, (direction ? PHYSICS.acceleration : PHYSICS.friction) * dt);
+  else p.vx = approach(p.vx, direction * (p.runSpeed ?? PHYSICS.speed), (direction ? PHYSICS.acceleration : PHYSICS.friction) * dt);
   p.vy = Math.min(PHYSICS.maxFall, p.vy + PHYSICS.gravity * dt * (p.dashTimer > 0 ? .15 : 1));
   p.x += p.vx * dt;
   for (const platform of platforms) {

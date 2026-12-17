@@ -1,5 +1,50 @@
 # Validation notes
 
+## Kotoba Trail 3D · 2026-12-17
+
+The release checks covered the Three.js edition and classic mode.
+Earlier sections describe historical builds.
+
+- `npm run check` passed. All 80 Node tests passed, including every 3D route
+  from spawn, Foxfire, steering and respawning, the mill lift and loft stamp,
+  and the four paper tiles, bridge and stamp. Six tests cover the new fox rig,
+  the 33 example puzzles, custom text, star migration, retries and scarf unlocks.
+  Five gate tests cover each lane in all six answer orders, late steering,
+  cancelling the approach, missing the ring and scoring once in midair.
+  Five lantern tests cover all 33 examples with three shuffles each, empty
+  jumps, wrong guesses, repeated phrases, buffered jumps and the bridge.
+- `npm run smoke` used a disposable Chrome profile with QA storage. The run
+  cleared all nine shrines by jumping through answer gates, tested a wrong
+  answer and retry, switched hint language, paused, restarted, opened the
+  field guide, played an imported example pack and reloaded the nine saved
+  campaign discoveries. It also tested music initialization, the master
+  toggle, reduced motion, classic mode and emulated touch input. It exercised
+  petting the fox, jumping into a wrong word, asking for a hint, completing
+  the lantern puzzle, collecting three stars without duplicating points, unlocking Jade
+  and reloading with the new scarf. Custom pack stars stayed separate.
+- `npm run check:offline` opened the standalone HTML with networking disabled.
+  The test reached the first lesson, petted Quest, completed the puzzle and
+  all three gate runs, changed the scarf and entered classic mode. No external
+  requests were made.
+- In a separate Chrome run with reduced motion, a scripted route collected
+  four Sunset Shrine tiles, left and reopened the lantern course, jumped
+  through all four phrases, built the bridge and collected the stamp.
+  This check used the engine to resolve the first shrine.
+- Checked prompts, lantern labels and partially filled sentences for all
+  33 examples at 1366 × 768, 1280 × 720, 1024 × 768, 844 × 390, 667 × 375,
+  568 × 320, 390 × 844 and 320 × 568. See [Lantern leap](screenshots/lantern-leap.jpg)
+  and [mobile play](screenshots/lantern-phone.jpg).
+- [Title](screenshots/fox-title.jpg), [Ricefield Trail](screenshots/fox-ricefield.jpg)
+  and [mobile layout](screenshots/fox-mobile.jpg) are browser captures.
+  See also the [new scroll](screenshots/shrine-scroll.jpg),
+  [gate run](screenshots/answer-gates.jpg),
+  [three-star reward](screenshots/gate-reward.jpg) and
+  [phone course](screenshots/phone-course.jpg).
+- Checked all 39 built-in questions for overlapping or clipped gate labels
+  at 1366 × 768, 1024 × 768, 390 × 844, 320 × 568 and 844 × 390.
+- Mobile checks used a 390 × 844 emulated touch viewport. Physical mobile
+  devices and non-Chromium browsers remain untested.
+
 ## Sentence Bridge — 2026-11-17
 
 - All 55 Node tests and source syntax checks passed. Added checks cover

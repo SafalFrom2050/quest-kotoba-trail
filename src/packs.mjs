@@ -144,6 +144,7 @@ export function validateStoredPack(value) {
     progress.stamps = [];
     const prefix = `${value.id}@${revision}:l`;
     const ids = [1, 2, 3].map(i => prefix + i);
+    progress.stars = progress.stars.filter(star => ids.some(id => [1,2,3].some(i => star === `${id}:q${i}`)));
     progress.discovered = progress.discovered.filter(id => ids.includes(id));
     progress.attempts = progress.attempts.filter(a => ids.includes(a.lessonId) && [1, 2, 3].some(i => a.questionId === `${a.lessonId}:q${i}`) && Number.isInteger(a.selected) && a.selected >= 0 && a.selected < 3);
     progress.worlds = Object.fromEntries(themes.filter(theme => object(progress.worlds[theme])).map(theme => {

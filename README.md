@@ -1,66 +1,118 @@
-# Quest: Kotoba Trail
+# Kotoba Trail · ことばの旅
 
-A small, lively Japanese-learning platformer starring **Quest**, a cheeky pixel
-adventurer. Run, double jump, dash through ink slimes, collect kanji sparks, and visit
-lesson shrines to build bridges through three worlds.
+The mountain wind scattered nine words. Guide Quest, a white fox courier,
+through three mountain trails to return them. Run beneath the torii, leap
+between islands, and jump through the answer to each Japanese question.
 
-![Quest on the countryside trail — rendered game scene](docs/screenshots/countryside-wordwood-v002.png)
+![Quest on the 3D Ricefield Trail](docs/screenshots/fox-ricefield.jpg)
 
-## Play online
+## Play
 
-**[Play Quest: Kotoba Trail](https://gamesp.xyz/quest-kotoba-trail/)** — free to
-play in your browser, on desktop or mobile. No installation or account needed.
-The game is hosted on GitHub Pages from the root of the `main` branch.
+Open **`release/Kotoba-Trail.html`** if you have the single-file edition.
+Everything needed to play is inside that file. Open it in a browser with
+WebGL 2 for the 3D world.
 
-## Contribute
+To play from the source checkout, run `npm start` with Node.js 18 or newer
+and open [the local game](http://127.0.0.1:4280/). The runtime and fonts
+are included. You can also serve this directory under a static site's subpath.
 
-Japanese corrections, lesson ideas, accessibility improvements, and bug fixes
-are welcome. See the [contribution guide](CONTRIBUTING.md) to get started or
-[open an issue](https://github.com/SafalFrom2050/quest-kotoba-trail/issues/new).
+Choose **Start Journey** for the last trail you played, or **Trail Select**
+to jump straight into any of the three worlds. **Field Guide** opens all 13
+lessons. **My Lessons** lets you create your own adventure.
 
-## License
-
-The game source code and tests are licensed under the [MIT License](LICENSE).
-Quest artwork, including the [sprite atlas](assets/README.md) and
-[screenshots](docs/screenshots/), is outside the MIT grant. The Japanese lesson
-text and [example lesson pack](docs/examples/workplace-pack.json) are also
-outside the grant.
-
-## Play locally
-
-Requires Node.js 18 or newer. There are **no packages to install**.
-
-```sh
-git clone https://github.com/SafalFrom2050/quest-kotoba-trail.git
-cd quest-kotoba-trail
-npm start
-```
-
-Open **http://127.0.0.1:4280**. Alternatively, from this folder run
-`python -m http.server 4280 --bind 127.0.0.1` and open the same URL.
-Serve the folder over HTTP; browser module loading requires a local server.
-Every asset, lesson, sound, and effect is local. No account, API key, or network
-service is used during play.
+The original [public game](https://gamesp.xyz/quest-kotoba-trail/) is
+deployed separately from this local edition.
 
 ## Controls
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
-| Move | A / D or left / right arrows | Direction buttons |
-| Jump / double jump | Space or W | Jump button |
+| Run forward or back | W / S or ↑ / ↓ | Drag the stick up or down |
+| Steer | A / D or ← / → | Drag the stick left or right |
+| Jump or double jump | Space once or twice | Arrow button |
 | Dash | Shift or K | Lightning button |
-| Open nearby shrine / portal | E or up arrow | On-screen shrine button |
-| Answer | 1 / 2 / 3 or click | Tap an answer |
-| Continue a lesson | Enter | Continue button |
+| Interact | E | Tap the prompt |
+| Aim at an answer gate | A / D, ← / → or 1–3 | Swipe sideways or tap a lane |
+| Run and jump through a gate | Space or Enter | Swipe up or tap Run & jump |
+| Reveal a clue | H | Tap Hint |
+| Answer in Cards mode | 1 / 2 / 3 | Tap an answer |
+| Continue | Enter | Tap Continue |
+| Pet Quest in 3D | F | Tap the fox |
+| Run to a lantern | A / D, ← / → or 1–5 | Tap a lantern or swipe sideways |
+| Collect a phrase | Space or ↑ | Jump button or swipe up |
+| Place a puzzle tile | 1–5 | Tap the tile |
 | Pause | Escape | Pause button |
-| Toggle music | M | Music button |
-| Switch learning hints | Click EN / NE in the header | Tap EN / NE |
+| Toggle music | M | Settings |
+| Switch learning hints | Settings or the Hints button | Settings or the Hints button |
 
-Land on pink spring pads for a boost. Stomp or dash through ink slimes.
-Falling returns you to the latest shrine checkpoint; solved bridges stay open.
-All three shrines must be solved to open the exit. Lessons pause the trail
-and have no countdown. A wrong answer gives an explanation and another
-contextual question; language mistakes never cost hearts.
+Chain **five sparks** to ignite Foxfire. For four seconds you attract nearby
+sparks and can run through ink slimes. Outside Foxfire, dash through a slime,
+stomp it, or steer around it. Pink springs lead to raised paths. Jump at the
+gold chevrons to cross gaps. Falls return you to a checkpoint and preserve
+restored shrines.
+
+## Lantern leap
+
+![Quest under the three paper lanterns](docs/screenshots/lantern-leap.jpg)
+
+Open any lesson in the **Field Guide** or visit a shrine. Read an example
+and choose **Sentence puzzle · Lantern leap**. The English meaning stays
+above the bridge. Rebuild the Japanese example by jumping up to touch its
+phrases in order. For “We discuss safety at the meeting,” collect **会議で**
+first, then **安全について**, then **議論します。**
+
+Tap a direction to run to the next lantern, or hold it to run freely.
+You can press **Space** on the way to a chosen lantern and Quest will time
+the leap. Walking beneath words is safe. A wrong jump leaves your earlier
+phrases in place. Press **H** to light up the next word. On touchscreens,
+[tap a lantern](docs/screenshots/lantern-phone.jpg) to run there and swipe
+up on the bridge to jump. **Tiles** keeps the pieces you collected and lets
+you finish with the original puzzle. Classic mode opens the tiles directly.
+
+After the last jump, review the [whole sentence and reading](docs/screenshots/lantern-finish.jpg).
+Choose **Replay** for a fresh shuffle or go straight to **Run the gates**.
+At a shrine, solving the sentence and then answering a gate question correctly
+gives you four seconds of Foxfire back on the trail.
+
+## Run the gates
+
+![Quest faces three answer gates](docs/screenshots/answer-gates.jpg)
+
+At a shrine, read the scroll and choose **Run the gates**. Each of the three
+arches carries an answer. Steer Quest into a lane, then press **Space** for
+a running leap. You can also hold **W** to approach the jump line, stop
+there to think, or use **S** to back up. Change lanes right up to takeoff.
+The game records your answer when Quest flies through a ring.
+
+A correct answer builds the bridge and doubles spark points for eight
+seconds. Return to the trail or choose **Next star**. A wrong turn gives
+you an explanation and a chance to try the same question with the signs
+shuffled. Take as long as you like. You won't lose hearts here.
+
+While aiming, **Esc** opens the scroll again and **Cards** switches to
+the seated quiz. On a phone, [tap the sign or swipe to steer](docs/screenshots/phone-course.jpg)
+and swipe up on the course to jump.
+
+If WebGL 2 is unavailable, the classic side-scroller loads automatically.
+To choose it explicitly, open [Classic mode](http://127.0.0.1:4280/?classic=1).
+Move horizontally with A and D or the stick. Space jumps, Shift dashes and E
+interacts.
+
+## Scrolls and stars
+
+![Quest helps with a shrine scroll](docs/screenshots/shrine-scroll.jpg)
+
+- Use the arrows above an example to see the next sentence. **Listen** reads
+  the selected example when the browser has a Japanese voice. Open **Field
+  notes** for the full explanation.
+- Each distinct correct question earns a star. Your collection has 39 stars
+  across 13 scrolls. The game prioritizes questions whose stars are still dark.
+  The practice log records these answers as supported practice.
+- Open the **Field Guide** to change Quest’s scarf. The first three stars
+  unlock Jade. Blossom, Twilight and Sunrise unlock at 9, 18 and 39 campaign
+  stars. Personal packs save their own stars separately.
+- Tap Quest on a scroll or the trail for a playful response. On the trail,
+  try standing still for ten seconds and watch for a tiny paper butterfly.
 
 ## Three worlds
 
@@ -68,50 +120,31 @@ contextual question; language mistakes never cost hearts.
 2. **Windmill Village** — 治す / 直す, 治る / 直る, and ～恐れがある.
 3. **Sunset Shrine** — ～に基づいて, ～ために, and ～ように.
 
-In **Windmill Village**, look for the **Mill Keeper** sign just past the first
-shrine. Choose a tool to repair the waterwheel, ride its lift, and hop to the
+In **Windmill Village**, look for the **直す？** sign just past the first
+shrine. Choose a tool to repair the waterwheel, jump onto the lift just behind you on the right, and hop to the
 loft for the Mill Stamp. The stamp is saved in the field guide. You can skip
 this side quest and still finish the trail.
 
 In **Sunset Shrine**, collect four **paper tiles** before the first gap. Use
-the spring or jump to reach the higher tiles, then check the **Sentence Bridge**
-sign. Arrange the tiles to match the clue and cross the bridge to earn the
-**Sentence Stamp**. You can undo a tile, take a hint, or retry without losing
-hearts. Both stamps appear in the field guide once collected.
+the spring or jump to reach the higher tiles, then check the **ように** sign.
+Jump for the four phrases in order to build the bridge. Cross to the far
+bank to earn the **Sentence Stamp**. Both stamps appear in the field guide
+once collected.
 
 The field guide adds 民, ～により, 実, and 米. Thirteen lessons include
 Japanese, kana/romaji, meanings, English or Romanized Nepalish memory hooks, worked
-sentences, and **39 contextual practice questions**. This is a focused review
-game, not a complete JLPT N3 syllabus.
+sentences, and **39 contextual practice questions**. These are focused review lessons.
 
 ## Learning hint language
 
-**English is the default**, including for returning players who have not chosen
-a language yet. Use the **EN / NE** button in the header or **Hints: English /
-Nepalish** inside a lesson to switch both ways. All 13 memory notes, the practice
-hint, and the field notes update immediately without restarting the lesson or
-changing your answers. Japanese text, readings, and English explanations stay
-available in both modes.
-
-Your choice is saved in this browser alongside your existing progress. If browser
-storage is unavailable, the setting works for the current session.
-
-## Countryside art direction
-
-A cozy blend of Japanese countryside and fantasy farms: rice terraces, timber
-cottages, turning windmills, a waterwheel, flowers, and a sunset shrine garden.
-Warm paper panels and earth colors match Quest’s original pixel identity.
-
-The game uses selected **3D meshes** for cottage roofs and walls, windmills,
-the waterwheel, shrine frames, exit gates, and raised platforms. XYZ geometry
-is projected and shaded directly onto Canvas, with depth ordering and gentle
-camera-dependent changes in viewing angle. Quest, terrain decoration, enemies,
-and the side-scrolling gameplay remain 2D. There is no extra download or engine
-dependency. Motion/FX settings freeze decorative rotations and drifting details.
+English is the default. Use **Settings** or the **Hints** button inside a lesson
+to switch between English and Romanized Nepalish memory notes. This keeps your
+current question and answers in place. Japanese text, readings and English
+explanations stay available in both modes.
 
 ## Bring your own lessons
 
-Open **＋ My lessons** above the trail to create a personal lesson library:
+Open **My Lessons** on the title screen to create a personal lesson library.
 
 1. Choose **Create a prompt**, set a JLPT level, focus, and topic, and copy the
    prompt into any AI chatbot. Nepalish memory notes are optional.
@@ -128,7 +161,7 @@ and practice are stored in this browser's IndexedDB, separately from the built-i
 campaign. The game makes no AI API calls and requires no API key.
 
 Use **Export lessons** to share a packet without personal progress. Use **Back up
-my library** to export packs and practice history; restore that file through
+my library** to export packs and practice history. Restore that file through
 **Import & review**. Matching existing packs are kept unchanged. Browser data can
 be cleared and does not automatically sync across devices, so keep a backup.
 
@@ -141,56 +174,68 @@ Try the in-game example or download the [sample lesson packet](docs/examples/wor
 See the [packet format and library guide](docs/custom-lessons.md). Imported text
 is displayed as text. Format validation does not verify Japanese accuracy.
 
-## Sound and visual feedback
+## Art, music and effects
 
-Web Audio synthesizes a 148-BPM chiptune loop, jump sweeps, dash sounds,
-spark chimes, and answer/victory melodies. Music starts after a play gesture.
-Music and sound effects have independent controls. Music softens while
-reading; hidden tabs mute and pause play.
+The trail and shrine screens share a rigged Three.js fox. Tapered strands
+follow the curved surfaces of the coat and the tail bends in a vertex shader.
+Jointed legs follow a contact and swing cycle. Each trail has its own foliage,
+light and sky colours. GLSL animates the meadow, water, drifting petals, gate
+seals, sunbeams and dash streaks. The camera follows the curved trail.
+[See the title](docs/screenshots/fox-title.jpg) and
+[phone layout](docs/screenshots/fox-mobile.jpg).
 
-Combos, dash trails, spring bursts, bridge lights, particles, small impact
-shakes, and a gentle beat pulse make milestones noticeable. The FX switch
-reduces animation; system reduced-motion settings take priority. No sound
-files or external music services are required.
+Web Audio synthesizes three original pentatonic scores with bells, plucked
+tones, drum accents, wind and stereo echoes. Spark chimes follow the combo.
+Music softens during lessons, and switching tabs pauses the run and mutes
+sound. Music, effects and motion have separate controls. Reduced motion follows
+the system preference. **Listen** uses an installed Japanese speech voice
+when available.
 
-If the browser has an installed Japanese speech voice, the worked sentence
-also offers a **Listen** button. Availability and voice quality depend on the
-browser and operating system.
+## Progress
 
-## Practice stays separate from study checkpoints
+The browser stores campaign progress and preferences under
+`quest-kotoba-trail.v1`. The field guide exports a JSON practice log.
+Discoveries record supported practice after teaching. Storage belongs to
+the browser profile and site. A downloaded file, a local server and a deployed
+copy can each have separate saves. Use **Back up my library** before moving
+your custom lessons.
 
-The game stores settings, discoveries, attempts, and trail bests in this
-browser's local storage (`quest-kotoba-trail.v1`). The field guide can export
-a JSON practice log. Every normal answer follows teaching and is recorded
-as supported practice. A discovery is a game milestone, not proof of unaided
-mastery. Game practice stays separate from any external study log.
+## Development and checks
 
-## Files and checks
+- `src/lessons.mjs` defines the tile puzzles and star rules. `src/lesson-ui.mjs` handles scrolls, challenge feedback and the live companion.
+- `src/scene/` contains the Three.js camera, fox rig, scenery, shrines and shaders.
+- `src/engine.mjs`, `src/physics.mjs` and `src/traverse.mjs` handle gameplay,
+  collisions and the cross-trail dimension.
+- `src/worlds.mjs` and `src/content.mjs` define the routes and practice material.
+- `src/audio.mjs` synthesizes music and sound effects.
+- `src/packs.mjs` and `src/library-*.mjs` handle custom lessons.
+- `src/countryside.mjs`, `src/low-poly.mjs` and `src/sprites.mjs` support classic mode.
 
-- `src/content.mjs`: language pack and question explanations.
-- `src/worlds.mjs`: three hand-built routes.
-- `src/physics.mjs`: movement, collisions, double jump, coyote time, and dash.
-- `src/engine.mjs`: gameplay, camera, pixel scenery, particles, and rendering.
-- `src/audio.mjs`: procedural music and feedback sounds.
-- `src/low-poly.mjs`: cached 3D geometry, projection, lighting and prop drawing.
-- `src/countryside.mjs`: fields, trees, village scenery and landscape themes.
-- `countryside.css`: warm countryside interface colors.
-- `src/progress.mjs`: local practice data.
-- `src/packs.mjs`: packet validation, chatbot prompts, revisions, and custom trails.
-- `src/library-store.mjs`: IndexedDB library and separate custom practice.
-- `src/library-ui.mjs`: prompt, import, editing, library, and export interfaces.
-- `custom-lessons.css`: responsive My Lessons interface.
-- `assets/`: the original Quest sprite atlas and provenance.
-- `docs/`: content boundaries and validation notes.
+Run the syntax and simulation checks with `npm run check` and `npm test`.
+For development tooling, run `npm ci`. Run `npm run vendor` to regenerate the
+local runtime and fonts after dependency changes. Run `npm run build` to produce
+the single-file game and `npm run check:offline` to verify it without a network.
 
-```sh
-npm run check
-npm test
-```
+For the campaign browser check, start the server with `npm start`, then run
+`npm run smoke` in another terminal. The browser scripts use Chrome. Set
+`CHROME_PATH` for a different Chromium executable and `TRAIL_URL` for another
+local server. The `?qa=1` flag isolates test attempts from ordinary practice.
+See [validation notes](docs/validation.md) for the test scope.
 
-The code is buildless HTML/CSS/ES modules. A static host can serve this folder
-as-is, including from a subdirectory.
+## Contribute
 
-See [validation notes](docs/validation.md) for checked behavior, screenshots,
-and the limits of the browser checks. For automated browser checks, append
-`?qa=1` to the local URL to keep QA attempts separate from player practice.
+Japanese corrections, lesson ideas, accessibility improvements, and bug fixes
+are welcome. See the [contribution guide](CONTRIBUTING.md) to get started or
+[open an issue](https://github.com/SafalFrom2050/quest-kotoba-trail/issues/new).
+
+## License
+
+The game source code and tests are licensed under the [MIT License](LICENSE).
+Quest artwork, including the [sprite atlas](assets/README.md) and
+[screenshots](docs/screenshots/), is outside the MIT grant. The Japanese lesson
+text and [example lesson pack](docs/examples/workplace-pack.json) are also
+outside the grant.
+
+The [art notes](docs/art-direction.md) include the original prompts and asset
+paths. Three.js and the Nunito Sans and Averia Serif Libre fonts ship with
+their respective license files in [assets/vendor](assets/vendor/).

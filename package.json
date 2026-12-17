@@ -1,13 +1,17 @@
 {
   "name": "quest-kotoba-trail",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "A joyful Japanese-learning platformer starring Quest.",
+  "description": "Kotoba Trail, a three-dimensional Japanese language adventure.",
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check src/main.mjs && node --check src/engine.mjs && node --check src/audio.mjs && node --check src/physics.mjs && node --check src/progress.mjs && node --check src/content.mjs && node --check src/worlds.mjs && node --check src/sprites.mjs && node --check src/low-poly.mjs && node --check src/countryside.mjs && node --check src/packs.mjs && node --check src/library-store.mjs && node --check src/library-ui.mjs && node --check src/waterwheel.mjs && node --check src/sentence-bridge.mjs && node --check src/sentence-bridge-ui.mjs",
-    "test": "node --test"
+    "check": "node scripts/check.mjs",
+    "test": "node --test",
+    "vendor": "node scripts/vendor.mjs",
+    "smoke": "node scripts/browser-check.mjs",
+    "build": "node scripts/standalone.mjs",
+    "check:offline": "node scripts/check-offline.mjs"
   },
   "repository": {
     "type": "git",
@@ -15,5 +19,14 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito-sans": "5.3.1",
+    "@fontsource/averia-serif-libre": "5.3.1",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.56.1"
   }
 }
