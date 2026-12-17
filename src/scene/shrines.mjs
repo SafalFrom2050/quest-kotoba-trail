@@ -29,7 +29,7 @@ export function glow(parent,map,colour,x,y,z,size,opacity=.68) {
   parent.add(sprite);return sprite;
 }
 
-function glyphMap(text,kind) {
+export function glyphMap(text,kind) {
   const coin=kind==='coin', tag=kind==='tag';
   return texture(coin?128:256,(ctx,size)=>{
     const n=size/2;
@@ -52,7 +52,7 @@ function glyphMap(text,kind) {
     ctx.fillText(text,0,n*.09,n*(tag?1.76:1.36));
   });
 }
-function sign(parent,map,x,y,z,w) {
+export function sign(parent,map,x,y,z,w) {
   const sprite=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false}));
   sprite.scale.set(w,w,1);
   sprite.position.set(x,y,z);parent.add(sprite);

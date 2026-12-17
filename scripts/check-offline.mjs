@@ -23,7 +23,7 @@ try {
   await page.click('#start-button');
   await page.waitForSelector('#trail-canvas:visible');
   await page.keyboard.down('w');
-  await page.waitForSelector('#interact-button');
+  await page.waitForFunction(()=>document.querySelector('#interact-button span').textContent.startsWith('Explore'));
   await page.keyboard.up('w');
   await page.keyboard.press('e');
   await page.waitForSelector('#fox-stage:visible');
@@ -50,14 +50,39 @@ try {
   await page.keyboard.press('Escape');
   await page.click('#pause-home-button');
   await page.click('#title-guide-button');
-  assert.equal(await page.locator('.guide-entry').count(),13);
+  assert.equal(await page.locator('.guide-entry').count(),22);
   await page.click('[data-scarf="1"]');
   assert.match(await page.locator('#scarf-name').innerText(),/Jade/);
+  await page.click('[data-coat="dusk"]');
+  await page.waitForSelector('#outfit-preview #fox-stage:visible');
+  await page.click('[data-stamp="coast"]');
+  assert.equal(await page.locator('.guide-entry').count(),3);
+  await page.click('[data-lesson="umi"]');
+  await page.waitForSelector('#pet-fox #fox-stage:visible');
+  await page.click('#ready-button');
+  await page.waitForSelector('#gate-course[data-mode="aim"]:visible');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#lesson-teach:visible');
+  await page.keyboard.press('Escape');
+  await page.click('#close-guide-button');
+  for(const id of ['frost','coast','festival']){
+    await page.click('#trails-button');
+    assert.equal(await page.locator('#trail-picker button').count(),6);
+    const card=page.locator('[data-world="'+id+'"]');
+    assert.ok(await card.evaluate(el=>getComputedStyle(el,'::before').backgroundImage.includes('data:image/webp')));
+    await card.click();
+    await page.waitForSelector('#trail-canvas:visible');
+    await page.keyboard.down('w');
+    await page.waitForFunction(()=>document.querySelector('#interact-button span').textContent.startsWith('Explore')&&!document.querySelector('#interact-button').hidden);
+    await page.keyboard.up('w');
+    await page.keyboard.press('Escape');
+    await page.click('#pause-home-button');
+  }
   await page.goto(location.href+'?classic=1&qa=1');
   await page.click('#start-button');
   await page.waitForSelector('#game-canvas:visible');
   assert.deepEqual(errors,[]);
-  console.log('Offline file passed 3D start, movement, fox, puzzle, 3D answer gates, stars, wardrobe and classic fallback with zero external requests.');
+  console.log('Offline file passed shrines, lanterns, gates, wardrobe, all three new trails and classic fallback with zero external requests.');
 } finally {
   await browser.close();
 }

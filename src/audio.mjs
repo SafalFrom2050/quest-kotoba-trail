@@ -1,6 +1,21 @@
 // Original pentatonic phrases. Index into the local five-note scale, above
 // or below the root. Nulls leave space for the player and ambience.
 const SCORES = {
+  frost: {
+    root:369.994,bpm:96,scale:[0,2,5,7,10],chords:[0,2,-2,1,-3,-1,-2,-1],
+    melody:[7,null,5,4,null,3,5,null, 2,null,3,null,null,1,0,null,
+            5,null,4,3,2,null,4,null, 3,null,1,null,-1,null,0,null]
+  },
+  coast: {
+    root:349.228,bpm:116,scale:[0,3,5,7,9],chords:[0,-1,2,1,0,3,1,-1],
+    melody:[0,null,3,4,null,3,5,6, 4,2,null,1,2,null,0,null,
+            3,5,null,6,5,null,4,3, 2,null,4,5,null,2,1,null]
+  },
+  festival: {
+    root:246.942,bpm:120,scale:[0,1,5,7,8],chords:[0,-1,0,3,2,0,-1,0],
+    melody:[5,5,6,null,3,5,null,2, 3,4,null,3,0,null,1,2,
+            3,null,5,6,7,null,5,3, 4,3,2,3,0,null,0,null]
+  },
   wordwood: {
     root:293.665, bpm:108, scale:[0,2,4,7,9], chords:[0,-2,-1,-3,0,1,-2,-1],
     melody:[2,null,3,4,5,null,4,null, 3,null,1,2,0,null,null,null,
@@ -129,6 +144,7 @@ export class SoundEngine {
     const f=index=>pitch(this.world,index);
     const root=score.chords[bar];
     const active=this.mode==='playing';
+    if(active&&this.world==='festival'&&i%2===0)this.drum(bus,t,i===0?.58:.29);
     if(i===0) {
       for(const semitones of [0,7,12,19]){
         this.note(bus,t,f(root-10)*2**(semitones/12),4.3,.132,{attack:.38,pan:semitones/25-.42});
@@ -166,7 +182,18 @@ export class SoundEngine {
     const bus=this.fxBus,t=this.context.currentTime+.005;
     const f=n=>pitch(this.world,n);
     const bell=(n,delay,amp,pan=0)=>this.bell(bus,t+delay,f(n),amp,pan);
-    if(kind==='lantern'){
+    if(kind==='taiko'){
+      this.drum(bus,t,.84);
+      this.note(bus,t,138,.45,.31,{type:'triangle',to:51});
+      this.rush(bus,t,420,3200,.09,.26);
+      if(combo>1)for(let i=0;i<3;i++)bell(5+i*2,.07*i,.21);
+    } else if(kind==='surf'){
+      this.rush(bus,t,370,6100,.69,.47);
+      for(let i=0;i<5;i++)this.note(bus,t+i*.068,340+i*93,.135,.105,{to:690+i*170,pan:i*.29-.61});
+    } else if(kind==='dig'){
+      for(let i=0;i<4;i++)this.rush(bus,t+i*.127,1800,260,.13,.35,.33*(i%2?1:-1));
+      bell(5,.46,.21);bell(7,.55,.18);
+    } else if(kind==='lantern'){
       const n=[2,4,5,7,9][combo-1]??5;
       this.rush(bus,t,2100,6400,.27,.092);
       bell(n,0,.24,-.24);bell(n+5,.062,.132,.36);
@@ -239,8 +266,8 @@ export class SoundEngine {
   setHidden(hidden){this.mutedByVisibility=hidden;this.applyGains();}
   pulse(){
     if(!this.context||!this.music)return 0;
-    const beats=(this.context.currentTime-this.startTime)*SCORES[this.world].bpm/60;
-    return Math.exp(-Math.max(0,beats%1)*6);
+    const beats=this.step/2+(this.context.currentTime-this.nextTime)*SCORES[this.world].bpm/60;
+    return Math.exp(-(beats-Math.floor(beats))*6);
   }
   dispose(){clearInterval(this.timer);this.context?.close();}
 }

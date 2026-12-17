@@ -20,6 +20,7 @@ export function createCompanion(canvas){
   const mood={look:0,joy:0,puzzled:0};
   let last=0,t=0,pet=0,target=0,prior='';
   return {
+    setCoat(id){actor.setCoat(id);prior='';},
     dress(scarf){actor.dress(scarf);prior='';},
     gaze(value){target=value;},
     pet(){pet=1;},

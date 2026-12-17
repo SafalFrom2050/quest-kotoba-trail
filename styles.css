@@ -213,12 +213,3 @@ dialog p,.compact-card p,.guide-footer,.example-romaji{font-size:15px;color:var(
 .preferences #language-button{display:block}
 dt,dd{border-top:1px solid var(--line);padding:9px 0}
 dd{font-weight:900;text-align:right}
-#trail-picker{display:grid;gap:10px;margin-top:20px}
-.trail-option{display:flex;align-items:center;text-align:left;gap:16px;min-height:80px;padding:12px 16px;border-radius:12px;color:var(--paper);background:linear-gradient(90deg,#123349ed 16%,#143045ad 65%,#0a21374d),url(assets/valley.webp) 50% 55%/cover}
-.trail-option:nth-child(2){background-position:50% 82%;background-blend-mode:normal,multiply;background-color:#ffe79d}
-.trail-option:nth-child(3){background-position:50% 12%;background-blend-mode:normal,multiply;background-color:#ff9967}
-.trail-option:hover{outline:3px solid #e48045}
-.trail-option strong{font:700 20px var(--display);display:block}
-.trail-option small{font-size:13px}
-.trail-number,.trail-check{font:700 23px var(--display);color:var(--gold)}
-.trail-check{margin-left:auto}

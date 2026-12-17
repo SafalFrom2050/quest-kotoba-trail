@@ -1,12 +1,12 @@
 import { LESSONS } from './content.mjs';
 import { freshProgress, normalizeProgress, ProgressStore } from './progress.mjs';
-import { getWorld } from './worlds.mjs';
+import { getWorld, WORLDS } from './worlds.mjs';
 
 export const PACK_FORMAT = 'quest-lesson-pack';
 export const BACKUP_FORMAT = 'quest-library-backup';
 export const MAX_IMPORT_BYTES = 25 * 1024 * 1024;
 export const MAX_PACKS = 50;
-const themes = ['wordwood', 'workshop', 'sky'];
+const themes = WORLDS.map(world=>world.id);
 const levels = ['N5', 'N4', 'N3', 'N2', 'N1', 'Mixed'];
 const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -169,6 +169,7 @@ export function makePracticeWorld(record, theme = 'wordwood') {
   const world = structuredClone(template), lessons = packLessons(record);
   delete world.waterwheel; // Campaign side quests are separate from custom lesson runs.
   delete world.sentenceBridge;
+  world.practice=true;
   const remap = new Map(template.shrines.map((shrine, i) => [shrine.lessonId, lessons[i].id]));
   world.name = record.packet.title; world.kicker = 'MY LESSONS';
   world.subtitle = `${record.packet.level} · Your lesson pack on ${template.name}.`;

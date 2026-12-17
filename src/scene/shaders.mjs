@@ -23,10 +23,12 @@ function groundShader(shader,fragment) {
   shader.fragmentShader=localPosition+noise+shader.fragmentShader.replace('#include <color_fragment>',fragment);
 }
 
+const climate=theme=>({frost:1,coast:2,festival:3})[theme.climate]||0;
+
 export function atmosphere(scene,sky,theme,clock) {
   const uniforms={
     vista:{value:sky},pan:{value:0}, aspect:{value:1}, tilt:{value:0},
-    evening:{value:theme.evening}, time:clock,
+    season:{value:climate(theme)},evening:{value:theme.evening}, time:clock,
   };
   const skyMesh=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     uniforms,depthTest:false,depthWrite:false,
@@ -34,10 +36,10 @@ export function atmosphere(scene,sky,theme,clock) {
     varying vec2 vUv;
     void main(){vUv=uv;gl_Position=vec4(position.xy,1.,1.);}
     `,
-    fragmentShader:`
+    fragmentShader:noise+`
     varying vec2 vUv;
     uniform sampler2D vista;
-    uniform float aspect,pan,evening,time,tilt;
+    uniform float aspect,pan,evening,time,tilt,season;
     void main(){
       vec2 pos=vec2(.535 + (vUv.x-.5)*min(.82,aspect*.45)+pan, .559+(vUv.y-.78)*.96+tilt);
       pos.y=clamp(pos.y,.0,.999);
@@ -49,6 +51,38 @@ export function atmosphere(scene,sky,theme,clock) {
       float a=atan(vUv.y-1.15,vUv.x-.04);
       float rays=pow(.5+.5*sin(19.*a+sin(37.*a+time*.24)),3.);
       col+=vec3(1.,.91,.54)*rays*.082*pow(vUv.y,2.);
+      if(season==1. || season==3.){
+        vec2 uv=vec2((vUv.x-.5)*aspect+pan*1.8,vUv.y+tilt);
+        bool frost=season==1.;
+        vec3 low=frost?vec3(.24,.45,.73):vec3(.39,.105,.4);
+        col=mix(low,vec3(.009,.009,.078),smoothstep(.52,.99,uv.y));
+        vec2 grid=uv*129.;
+        float star=hash(floor(grid));
+        col+=step(.968,star)*(1.-smoothstep(.02,.22,length(fract(grid)-.5)))*(.63+.36*sin(time*2.+star*620.));
+        float moon=length(uv-vec2(.24,.838));
+        col+=vec3(1.,.94,.74)*(.16*exp(-moon*12.)+1.-smoothstep(.048,.05,moon));
+        if(frost){
+          float ribbon=.785+.077*sin(7.*uv.x+time*.36)+.047*sin(13.*uv.x+time*.28);
+          float streak=noise2(vec2(82.*uv.x+time*1.4,uv.y*4.));
+          float glow=exp(-abs(uv.y-ribbon)*13.)*smoothstep(-.02,.09,uv.y-ribbon);
+          col+=mix(vec3(.08,.99,.57),vec3(.11,.38,.96),smoothstep(.0,.2,uv.y-ribbon))*glow*(.75+streak);
+        }else{
+          for(int i=0;i<4;i++){
+            float cycle=time*.45+float(i)*.33;
+            float seed=floor(cycle)+float(i)*23.;
+            float age=fract(cycle);
+            vec2 center=vec2(-.67+.4*float(i)+.2*hash(vec2(seed)),.83+.114*hash(vec2(5.,seed)));
+            vec2 delta=uv-center+vec2(0.,age*age*.173);
+            float r=length(delta);
+            float angle=atan(delta.y,delta.x)*5.73;
+            float len=(.111+.104*hash(vec2(floor(angle),seed)))*(1.-exp(-age*4.));
+            float v=exp(-abs(len-r)*76.)*smoothstep(.31,.5,abs(fract(angle)-.5));
+            v+=.82*exp(-abs(r-len*.91)*450.);
+            vec3 hue=mix(vec3(1.,.21,.052),vec3(.27,.81,1.),hash(vec2(seed,1.)));
+            col+=hue*(v*1.55+exp(-r*20.)*.34)*(1.-smoothstep(.29,.94,age));
+          }
+        }
+      }
       gl_FragColor=vec4(col,1.);
       #include <colorspace_fragment>
     }`
@@ -82,7 +116,7 @@ export function atmosphere(scene,sky,theme,clock) {
       }`
   }));
   water.rotation.x=-Math.PI/2;
-  water.position.set(0,-3.9,-70);
+  water.position.set(0,theme.climate==='coast'?-.78:-3.9,-70);
   scene.add(water);
   return uniforms;
 }
@@ -90,6 +124,7 @@ export function atmosphere(scene,sky,theme,clock) {
 export function ground(scene,world,theme) {
   const surface=new T.MeshLambertMaterial({side:T.DoubleSide});
   surface.onBeforeCompile=shader=>{
+    shader.uniforms.season={value:climate(theme)};
     shader.uniforms.moss={value:new T.Color(theme.grass)};
     groundShader(shader,`
       vec2 p=spot.xz;
@@ -98,10 +133,23 @@ export function ground(scene,world,theme) {
       float lane=abs(coords.x+.24*sin(p.y*1.4)+.11*sin(p.y*2.41));
       float edge=smoothstep(1.87,2.34,lane+n*.95);
       vec3 dirt=mix(vec3(.53,.293,.088),vec3(.91,.7,.38),n+.03);
+      if(season==1.){
+        float cracks=noise2(vec2(p.x*8.+p.y*.54,p.y*.39));
+        dirt=mix(vec3(.05,.38,.68),vec3(.44,.96,1.),.44*n+.34*cracks);
+        dirt+=vec3(.36)*smoothstep(.79,.98,cracks);
+      }else if(season==2.){
+        dirt=mix(vec3(.74,.39,.14),vec3(.99,.9,.54),n);
+        dirt+=vec3(.26)*smoothstep(.93,1.,grains);
+      }else if(season==3.){
+        vec2 grid=vec2(coords.x*1.36+mod(floor(p.y),2.)*.5,p.y);
+        vec2 tile=smoothstep(vec2(.0),vec2(.038),fract(grid));
+        dirt=mix(vec3(.03,.017,.059),vec3(.23,.18,.32),tile.x*tile.y*n);
+        dirt+=vec3(.74,.24,.045)*step(abs(abs(coords.x)-1.41),.032);
+      }
       vec3 meadow=mix(moss*.63,moss*1.48,n);
       diffuseColor.rgb=mix(dirt,meadow,edge)*(.94+.14*grains);
     `);
-    shader.fragmentShader='uniform vec3 moss;\n'+shader.fragmentShader;
+    shader.fragmentShader='uniform float season;uniform vec3 moss;\n'+shader.fragmentShader;
   };
   const pos=[],uv=[],indices=[];
   for(const p of world.platforms.filter(p=>p.type==='ground')){

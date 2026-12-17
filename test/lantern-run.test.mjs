@@ -20,8 +20,8 @@ function collect(run,index){
 }
 const kinds=events=>events.map(e=>e.kind);
 
-test('all 33 examples can be built with physical jumps across shuffled lanterns',()=>{
-  assert.equal(phrases.size,33);
+test('all 51 examples can be built with physical jumps across shuffled lanterns',()=>{
+  assert.equal(phrases.size,51);
   for(const [sentence,pieces] of phrases)for(const seed of [0,.45,.99]){
     const run=new LanternRun(pieces,()=>seed);
     for(let count=1;count<=pieces.length;count++){

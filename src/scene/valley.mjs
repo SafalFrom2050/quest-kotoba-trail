@@ -2,6 +2,9 @@ import { centre, DEPTH } from '../traverse.mjs';
 import { group } from './models.mjs';
 
 export const THEMES = {
+  frost:{climate:'frost',haze:'#779ac8',sun:'#cdeaff',sky:'#c2e3ff',shadow:'#8784be',sea:'#245aaa',grass:'#d5f7ff',blade:'#9fe1fc',tip:'#fff9ec',petal:'#ffffff',leaf:['#d6faff','#97ebfe','#8db5ff','#596ed0'],evening:.45},
+  coast:{climate:'coast',haze:'#aceaf7',sun:'#fff1cc',sky:'#e8feff',shadow:'#a4bed8',sea:'#008fac',grass:'#ffdc9a',blade:'#d99955',tip:'#fff4ba',petal:'#fffecd',leaf:['#aeef64','#5ec77e','#209577','#307d61'],evening:0},
+  festival:{climate:'festival',haze:'#62528e',sun:'#ffaf80',sky:'#bdb4ff',shadow:'#75599c',sea:'#341d59',grass:'#58507d',blade:'#382e55',tip:'#ffab7e',petal:'#ffc06c',leaf:['#ff8c75','#f04164','#9d3575','#6c2866'],evening:1},
   wordwood:{haze:'#c1e5f2',sun:'#fff1cc',sky:'#fff7ff',shadow:'#bdcdea',sea:'#1499be',grass:'#91c94a',blade:'#457926',tip:'#e1f876',petal:'#ffb6d6',leaf:['#ffe1e7','#ffafca','#ff93ba','#ea6897'],evening:0},
   workshop:{haze:'#ffe7bc',sun:'#ffdb91',sky:'#ffeed8',shadow:'#cec2dc',sea:'#217a85',grass:'#c8ab3b',blade:'#97672c',tip:'#ffeb7f',petal:'#ffe393',leaf:['#ffe87c','#ffc64c','#ff922e','#d15524'],evening:.38},
   sky:{haze:'#ffc7bc',sun:'#ffac80',sky:'#ffd5f7',shadow:'#9597d3',sea:'#5750a5',grass:'#757bb3',blade:'#42488c',tip:'#ffc4e9',petal:'#fff1bc',leaf:['#ffd4e1','#f686be','#d0436a','#93376e'],evening:.91}

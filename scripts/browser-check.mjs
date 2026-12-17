@@ -57,7 +57,7 @@ try {
   await page.keyboard.down('d');await page.waitForFunction(()=>game.engine.player.lane>1);
   await page.keyboard.up('d');await key('Escape');await click('restart-button');
   let fired=false;
-  for(const [index,world] of ['wordwood','workshop','sky'].entries()){
+  for(const [index,world] of ['wordwood','workshop','sky','frost','coast','festival'].entries()){
     await page.waitForFunction(id=>game.engine.world.id===id&&game.phase==='playing',world);
     await page.waitForTimeout(2820);
     await shot(world);
@@ -76,12 +76,22 @@ try {
         if (game.phase==='playing') {
           const p=e.player;
           if(e.foxfire)window.rush=true;
+          const marker=e.task?.markers.find(m=>!m.done);
+          const ahead=marker?.x-p.x-p.w/2;
+          if(e.nearby()?.type==='dig')press('e');
+          if(e.world.id==='frost'){
+            for(const [key,held] of [['a',marker?.lane<0],['d',marker?.lane>0]]){
+              document.dispatchEvent(new KeyboardEvent(held?'keydown':'keyup',{key,bubbles:true,cancelable:true}));
+            }
+          }
+          if(e.world.id==='festival'&&ahead<66&&ahead>0)press('Shift');
+          const wave=e.world.id==='coast'&&ahead<20&&ahead>-8;
           const gap=e.world.platforms.find(g=>g.type==='ground'&&g.x+g.w>p.x&&g.x+g.w<p.x+64&&!e.activePlatforms().some(b=>b.x===g.x+g.w));
           const hazards=e.world.hazards.some(h=>h.x-p.x>45&&h.x-p.x<90);
-          if(p.grounded&&e.elapsed-last>.45&&(gap||hazards)){
+          if(p.grounded&&e.elapsed-last>.45&&(gap||hazards||wave)){
             press(' ');last=e.elapsed;
           }
-          if(!gap&&e.enemies.some(s=>s.alive&&s.x-p.x>30&&s.x-p.x<81))press('Shift');
+          if(!e.task&&!gap&&e.enemies.some(s=>s.alive&&s.x-p.x>30&&s.x-p.x<81))press('Shift');
         }
         requestAnimationFrame(assist);
       }
@@ -176,15 +186,25 @@ try {
     await page.keyboard.down('w');await page.waitForSelector('#win-screen');await page.keyboard.up('w');
     fired ||= await page.evaluate(()=>window.rush);
     console.log(world+' cleared',await page.evaluate(()=>game.engine.snapshot()));
+    const missed=await page.evaluate(()=>game.engine.task?.markers.filter(m=>!m.done).map(m=>m.x)||[]);
+    assert.deepEqual(missed,[],world+' stamp, missed markers '+missed.join(', '));
     await shot(world+'-win');
-    if(index<2)await click('next-button');
+    if(index<5)await click('next-button');
   }
   console.log('Foxfire on campaign route',fired);
   await click('win-home-button');
   await click('title-guide-button');
-  assert.equal(await page.locator('.guide-entry').count(),13);
+  assert.equal(await page.locator('.guide-entry').count(),22);
+  assert.equal(await page.locator('#stamp-book .collected').count(),4);
+  await page.locator('[data-stamp=frost]').click();
+  assert.equal(await page.locator('.guide-entry').count(),3);
+  assert.match(await page.locator('#stamp-goal').textContent(),/Frostbell Pass/);
+  await page.locator('[data-filter=all]').click();
+  await page.waitForSelector('#outfit-preview #fox-stage:visible');
   await page.locator('[data-scarf="1"]').click();
   assert.equal(await page.locator('#scarf-name').textContent(),'Quest’s scarf · Jade');
+  await page.locator('[data-coat="ember"]').click();
+  assert.equal(await page.evaluate(()=>game.engine.renderer.coat),'ember');
   await shot('wardrobe');
   await click('guide-library-button');await click('pack-tab-import');await click('pack-example-button');await click('pack-save-button');
   await page.locator('[data-pack-action=play]').click();
@@ -199,12 +219,13 @@ try {
   await click('ready-button');
   await cross();
   assert.equal(await page.evaluate(()=>game.lessonStore.value.stars.length),1);
-  assert.equal(await page.evaluate(()=>game.store.value.stars.length),11);
+  assert.equal(await page.evaluate(()=>game.store.value.stars.length),20);
   await click('gate-continue');
   await page.reload();
   await page.waitForFunction(()=>document.querySelector('#trail-picker button'));
   assert.equal(await page.evaluate(async()=>(await import('./src/main.mjs')).app.engine.renderer.scarf.name),'Jade');
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('quest-kotoba-trail.qa.v1')).discovered.length),9);
+  assert.equal(await page.evaluate(async()=>(await import('./src/main.mjs')).app.engine.renderer.coat),'ember');
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('quest-kotoba-trail.qa.v1')).discovered.length),18);
   assert.equal(await page.evaluate(()=>localStorage.getItem('quest-kotoba-trail.v1')),null);
   await page.close();
   const mobile=await open({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
@@ -273,7 +294,7 @@ try {
   await classic.keyboard.down('ArrowRight');
   await classic.waitForFunction(()=>game.engine.player.x>165);
   assert.deepEqual(issues,[]);
-  console.log('Passed campaign, lantern jumps, tile transfer, airborne answers, hints, retries, cards, saves, custom pack, touch controls, reduced motion and classic fallback.');
+  console.log('Passed six trails, four marker challenges, lantern jumps, tile transfer, airborne answers, hints, retries, wardrobe, cards, saves, custom pack, touch controls, reduced motion and classic fallback.');
 } finally{
   await browser.close();
 }

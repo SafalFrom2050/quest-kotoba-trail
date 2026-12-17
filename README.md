@@ -1,27 +1,50 @@
 # Kotoba Trail · ことばの旅
 
-The mountain wind scattered nine words. Guide Quest, a white fox courier,
-through three mountain trails to return them. Run beneath the torii, leap
-between islands, and jump through the answer to each Japanese question.
+**[Play Kotoba Trail](https://gamesp.xyz/quest-kotoba-trail/)** · [Classic mode](https://gamesp.xyz/quest-kotoba-trail/?classic=1) · [Controls](#controls) · [Create a lesson pack](#bring-your-own-lessons)
 
-![Quest on the 3D Ricefield Trail](docs/screenshots/fox-ricefield.jpg)
+Learn Japanese by guiding Quest the fox through six 3D worlds. Steer through
+an ice arch marked 左, jump through the gate with the right answer, or catch
+phrases in midair to build a sentence.
 
-## Play
+[![Quest at Starfall Festival, facing a pair of taiko drums under fireworks](docs/screenshots/starfall-festival.jpg)](https://gamesp.xyz/quest-kotoba-trail/)
 
-Open **`release/Kotoba-Trail.html`** if you have the single-file edition.
-Everything needed to play is inside that file. Open it in a browser with
-WebGL 2 for the 3D world.
+**18 shrines · 22 lessons · 51 sentence puzzles · 66 practice questions**
 
-To play from the source checkout, run `npm start` with Node.js 18 or newer
-and open [the local game](http://127.0.0.1:4280/). The runtime and fonts
-are included. You can also serve this directory under a static site's subpath.
+## Your first run
 
-Choose **Start Journey** for the last trail you played, or **Trail Select**
-to jump straight into any of the three worlds. **Field Guide** opens all 13
-lessons. **My Lessons** lets you create your own adventure.
+1. Open **Trail Select** and pick **Frostbell Pass**. Hold **W** or push the
+   touch stick forward. Steer left for **左** (*hidari*) and right for **右**
+   (*migi*). Start turning early on the ice.
+2. At the first shrine, press **E** or tap **Explore**. Read the example,
+   then choose **Sentence puzzle** to rebuild it one phrase at a time in
+   **Lantern Leap**.
+3. Choose **Run the gates**. Aim for the answer and jump through it.
+   Solving the puzzle and answering correctly gives Quest four seconds
+   of Foxfire back on the trail.
 
-The original [public game](https://gamesp.xyz/quest-kotoba-trail/) is
-deployed separately from this local edition.
+**Start Journey** takes you to your last trail. **Field Guide** lets you
+practice any lesson, see your stamps, and try on coats and scarves.
+
+## Six worlds
+
+![Trail Select and the six shrine routes](docs/screenshots/trails.jpg)
+
+All six trails are open from the start. Restore three shrines to finish a
+trail. Its optional challenge earns a stamp and 300 bonus points. Tap a
+stamp in the **Field Guide** to see the goal and practice that trail’s lessons.
+
+| Trail | Lessons | How to earn the stamp |
+| --- | --- | --- |
+| Ricefield Trail | 議, 論, 関係 / 環境 | Press E or tap the prompt at three glowing sprouts. Each dig restores one heart. |
+| Windmill Village | 治す / 直す, 治る / 直る, ～恐れがある | Choose a tool at the 直す？ sign, repair the wheel, then jump from the lift to the loft. |
+| Sunset Shrine | ～に基づいて, ～ために, ～ように | Collect four paper tiles before the first gap. At the ように sign, assemble the sentence and cross the bridge. |
+| Frostbell Pass | 左, 右, ～てから | Steer early on the ice. Pass through all four bells on the 左 (left) or 右 (right) side. In classic mode, jump through the bells. |
+| Koi Coast | 海, 泳ぐ, ～たい | Run forward and jump from each blue wave. The extra height lets Quest catch three koi. |
+| Starfall Festival | 祭り, 音, ～ながら | Dash on four red mats. Score 100 points per mat or 180 on the beat. Follow the pulsing rings with sound off. |
+
+The Field Guide has four extra lessons on 民, ～により, 実 and 米. Each
+lesson includes Japanese examples, readings in kana and romaji, English
+meanings, and memory notes in English or Romanized Nepalish.
 
 ## Controls
 
@@ -45,7 +68,7 @@ deployed separately from this local edition.
 | Toggle music | M | Settings |
 | Switch learning hints | Settings or the Hints button | Settings or the Hints button |
 
-Chain **five sparks** to ignite Foxfire. For four seconds you attract nearby
+In 3D, chain **five sparks** to ignite Foxfire. For four seconds you attract nearby
 sparks and can run through ink slimes. Outside Foxfire, dash through a slime,
 stomp it, or steer around it. Pink springs lead to raised paths. Jump at the
 gold chevrons to cross gaps. Falls return you to a checkpoint and preserve
@@ -94,46 +117,26 @@ the seated quiz. On a phone, [tap the sign or swipe to steer](docs/screenshots/p
 and swipe up on the course to jump.
 
 If WebGL 2 is unavailable, the classic side-scroller loads automatically.
-To choose it explicitly, open [Classic mode](http://127.0.0.1:4280/?classic=1).
+To choose it explicitly, open [Classic mode](https://gamesp.xyz/quest-kotoba-trail/?classic=1).
 Move horizontally with A and D or the stick. Space jumps, Shift dashes and E
 interacts.
 
 ## Scrolls and stars
 
-![Quest helps with a shrine scroll](docs/screenshots/shrine-scroll.jpg)
+![Field Guide with stamps, lesson cards and Quest wearing the Ember coat and Jade scarf](docs/screenshots/field-guide.jpg)
 
-- Use the arrows above an example to see the next sentence. **Listen** reads
+- Use the arrows on a [shrine scroll](docs/screenshots/shrine-scroll.jpg) to see the next sentence. **Listen** reads
   the selected example when the browser has a Japanese voice. Open **Field
   notes** for the full explanation.
-- Each distinct correct question earns a star. Your collection has 39 stars
-  across 13 scrolls. The game prioritizes questions whose stars are still dark.
+- Each distinct correct question earns a star. Your collection has 66 stars
+  across 22 scrolls. The game prioritizes questions whose stars are still dark.
   The practice log records these answers as supported practice.
-- Open the **Field Guide** to change Quest’s scarf. The first three stars
-  unlock Jade. Blossom, Twilight and Sunrise unlock at 9, 18 and 39 campaign
-  stars. Personal packs save their own stars separately.
+- In the 3D edition, open the **Field Guide** to try Snow, Ember or Dusk
+  fur on Quest. The first three stars unlock the Jade scarf. Blossom,
+  Twilight, Sunrise, Glacier and Fireworks unlock at 9, 18, 39, 51 and 66
+  campaign stars. Personal packs save their own stars separately.
 - Tap Quest on a scroll or the trail for a playful response. On the trail,
   try standing still for ten seconds and watch for a tiny paper butterfly.
-
-## Three worlds
-
-1. **Ricefield Trail** — 議, 論, and 関係 / 環境.
-2. **Windmill Village** — 治す / 直す, 治る / 直る, and ～恐れがある.
-3. **Sunset Shrine** — ～に基づいて, ～ために, and ～ように.
-
-In **Windmill Village**, look for the **直す？** sign just past the first
-shrine. Choose a tool to repair the waterwheel, jump onto the lift just behind you on the right, and hop to the
-loft for the Mill Stamp. The stamp is saved in the field guide. You can skip
-this side quest and still finish the trail.
-
-In **Sunset Shrine**, collect four **paper tiles** before the first gap. Use
-the spring or jump to reach the higher tiles, then check the **ように** sign.
-Jump for the four phrases in order to build the bridge. Cross to the far
-bank to earn the **Sentence Stamp**. Both stamps appear in the field guide
-once collected.
-
-The field guide adds 民, ～により, 実, and 米. Thirteen lessons include
-Japanese, kana/romaji, meanings, English or Romanized Nepalish memory hooks, worked
-sentences, and **39 contextual practice questions**. These are focused review lessons.
 
 ## Learning hint language
 
@@ -153,8 +156,9 @@ Open **My Lessons** on the title screen to create a personal lesson library.
    **Copy repair prompt** gives your chatbot the specific corrections to make.
 3. Review and edit the Japanese, readings, examples, memory notes, and answer
    keys, then choose **Save to My Lessons**.
-4. Study individual lessons, or select some scenery and **Play pack**. The three
-   imported lessons become the shrines and unlockable bridges of that trail.
+4. Study individual lessons, or choose one of the six worlds and select
+   **Play pack**. Your three lessons become its shrines. The stamp challenges
+   stay in the main campaign.
 
 Each pack contains **three lessons with three questions each**. Custom lessons
 and practice are stored in this browser's IndexedDB, separately from the built-in
@@ -180,11 +184,12 @@ The trail and shrine screens share a rigged Three.js fox. Tapered strands
 follow the curved surfaces of the coat and the tail bends in a vertex shader.
 Jointed legs follow a contact and swing cycle. Each trail has its own foliage,
 light and sky colours. GLSL animates the meadow, water, drifting petals, gate
-seals, sunbeams and dash streaks. The camera follows the curved trail.
+seals, aurora, fireworks, sunbeams and dash streaks. Watch for paw prints on
+the snow and sand, frosty breath and three tails when Foxfire ignites.
 [See the title](docs/screenshots/fox-title.jpg) and
 [phone layout](docs/screenshots/fox-mobile.jpg).
 
-Web Audio synthesizes three original pentatonic scores with bells, plucked
+Web Audio synthesizes six original pentatonic scores with bells, plucked
 tones, drum accents, wind and stereo echoes. Spark chimes follow the combo.
 Music softens during lessons, and switching tabs pauses the run and mutes
 sound. Music, effects and motion have separate controls. Reduced motion follows
@@ -200,21 +205,34 @@ the browser profile and site. A downloaded file, a local server and a deployed
 copy can each have separate saves. Use **Back up my library** before moving
 your custom lessons.
 
+## Run locally or offline
+
+With Node.js 18 or newer, run `npm start` from the repository root and open
+[the local game](http://127.0.0.1:4280/). The runtime and fonts are included.
+Use a browser with WebGL 2 for the 3D trails.
+
+For a portable version, run `npm ci` followed by `npm run build`. Open
+`release/Kotoba-Trail.html` directly in your browser. The file includes
+the scenery, fonts, lessons and game code. Run `npm run check:offline` to
+test it in Chrome with networking disabled.
+
 ## Development and checks
 
 - `src/lessons.mjs` defines the tile puzzles and star rules. `src/lesson-ui.mjs` handles scrolls, challenge feedback and the live companion.
 - `src/scene/` contains the Three.js camera, fox rig, scenery, shrines and shaders.
 - `src/engine.mjs`, `src/physics.mjs` and `src/traverse.mjs` handle gameplay,
   collisions and the cross-trail dimension.
-- `src/worlds.mjs` and `src/content.mjs` define the routes and practice material.
+- `src/worlds.mjs` and `src/expeditions.mjs` define the six routes.
+- `src/content.mjs` and `src/trail-lessons.mjs` hold the Japanese lessons.
+- `src/trail-tasks.mjs` tracks side challenges. `src/scene/seasons.mjs` and
+  `src/scene/markers.mjs` draw the new environments and interactive objects.
 - `src/audio.mjs` synthesizes music and sound effects.
 - `src/packs.mjs` and `src/library-*.mjs` handle custom lessons.
 - `src/countryside.mjs`, `src/low-poly.mjs` and `src/sprites.mjs` support classic mode.
 
 Run the syntax and simulation checks with `npm run check` and `npm test`.
-For development tooling, run `npm ci`. Run `npm run vendor` to regenerate the
-local runtime and fonts after dependency changes. Run `npm run build` to produce
-the single-file game and `npm run check:offline` to verify it without a network.
+Install the development tools with `npm ci`. Run `npm run vendor` to regenerate
+the bundled runtime and fonts after dependency changes.
 
 For the campaign browser check, start the server with `npm start`, then run
 `npm run smoke` in another terminal. The browser scripts use Chrome. Set

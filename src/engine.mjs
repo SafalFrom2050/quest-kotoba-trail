@@ -5,6 +5,7 @@ import { findLesson } from './content.mjs';
 import { drawCountryside, drawCountryWater, drawCountryPlatform, drawCountryShrine, drawCountryPortal, drawCountryWaterwheel, drawCountrySentenceBridge } from './countryside.mjs';
 import { MILL_STAMP, createWaterwheel, advanceWaterwheel } from './waterwheel.mjs';
 import { SENTENCE_STAMP, createSentenceBridge, checkSentenceBridge } from './sentence-bridge.mjs';
+import { createTask, dig, sprout, updateTask, drawTask } from './trail-tasks.mjs';
 
 const rand = (min, max) => min + Math.random() * (max - min);
 const pixelFont = '"Yu Gothic", "Noto Sans JP", sans-serif';
@@ -23,6 +24,9 @@ export class GameEngine {
     this.world = typeof id === 'object' && id ? id : getWorld(id) || getWorld('wordwood'); if (this.renderer) this.world = spatialRoute(this.world);
     this.player = createPlayer(this.world.spawn); this.player.y = 544;
     if (this.renderer) Object.assign(this.player, { lane:0, strafe:0, runSpeed:242 });
+    this.task=createTask(this.world,Boolean(this.renderer));
+    this.player.ice=this.world.id==='frost';
+    if(this.player.ice)this.player.runSpeed=this.renderer?284:362;
     this.shake = this.flash = this.hitStop = 0;
     this.waterwheel = createWaterwheel(this.world.waterwheel);
     this.sentenceBridge = createSentenceBridge(this.world.sentenceBridge);
@@ -46,6 +50,8 @@ export class GameEngine {
     const p = this.player; const center = p.x + p.w / 2;
     const shrine = this.world.shrines.find(s => this.renderer ? center >= s.x - 145 && center < s.x + 57 : Math.abs(center - s.x) < 95 && Math.abs(p.y + p.h - 600) < 155);
     if (shrine) return { type: 'shrine', ...shrine, solved: this.learned.has(shrine.lessonId) };
+    const plant=sprout(this);
+    if(plant)return {type:'dig',plant};
     if (this.waterwheel && !this.waterwheel.repaired && Math.abs(center - this.waterwheel.site.x) < 74 &&
         Math.abs(p.y + p.h - 600) < 105) return { type: 'waterwheel' };
     const sentenceBridge = this.sentenceBridge;
@@ -60,6 +66,7 @@ export class GameEngine {
     if (this.phase !== 'playing') return;
     const target = this.nearby(); if (!target) return;
     if (target.type === 'shrine') this.onEvent('lesson', target);
+    else if(target.type==='dig')dig(this,target.plant);
     else if (target.type === 'waterwheel') this.onEvent('waterwheel');
     else if (target.type === 'sentence-bridge') this.onEvent('sentence-bridge', target);
     else if (target.ready) this.win();
@@ -151,11 +158,13 @@ export class GameEngine {
     if (this.hitStop > 0) { this.hitStop -= dt; return; }
     const p = this.player;
     advanceWaterwheel(this.waterwheel, dt, p.grounded && p.support === this.waterwheel?.lift);
-    if (this.renderer) steer(p, this.input, dt);
+    const input=this.task?.dig>0?{}:this.input;
+    if (this.renderer) steer(p, input, dt);
     const surfaces = this.activePlatforms().filter(surface => inLane(p,surface));
-    const events = stepPlayer(p, this.input, surfaces, dt);
+    const events = stepPlayer(p, input, surfaces, dt);
     if (this.renderer) stopAtGate(p, this.world, this.learned); this.input.jumpPressed = this.input.dashPressed = false;
     p.x = clamp(p.x, 0, this.world.width - p.w);
+    updateTask(this,events,dt);
     for (const event of events) {
       if (event.type === 'jump' || event.type === 'bounce') this.burst(p.x + p.w / 2, p.y + p.h, event.double || event.type === 'bounce' ? 20 : 10, ['#b8f9e4','#79dad4']);
       if (event.type === 'dash') this.burst(p.x + 17, p.y + 35, 18, ['#78eaf7','#caffff']);
@@ -220,6 +229,7 @@ export class GameEngine {
     this.drawWater(ctx,W,H);
     if (this.waterwheel) drawCountryWaterwheel(ctx, this.waterwheel, this);
     for (const platform of this.world.platforms) this.drawPlatform(ctx,platform);
+    drawTask(ctx,this);
     for (const coin of this.world.coins) if (!this.collected.has(coin.id) && this.visible(coin.x,24)) this.drawCoin(ctx,coin);
     for (const shrine of this.world.shrines) this.drawShrine(ctx,shrine);
     if (this.sentenceBridge) drawCountrySentenceBridge(ctx, this.sentenceBridge, this);

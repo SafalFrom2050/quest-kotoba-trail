@@ -37,7 +37,6 @@
 #waterwheel-hint{margin-top:13px}
 .waterwheel-success{border-top:1px solid #9ba87466;margin-top:12px}
 .waterwheel-success .primary-button{margin-top:8px}
-.mill-stamp{border:1px solid #ae935d55;border-radius:9px;background:#f7ecd1;color:#674d2b;padding:10px 12px;font-size:13px;line-height:1.45}
 .sentence-bridge-dialog{box-sizing:border-box;width:min(570px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:28px;overflow:auto}
 .sentence-bridge-dialog h2{font-size:clamp(24px,5vw,32px);color:#3e5d43;margin:10px 36px 15px 0}
 .sentence-clue{margin:0;padding:12px 14px;border-radius:9px;background:#ece9cc;color:#425b3c}

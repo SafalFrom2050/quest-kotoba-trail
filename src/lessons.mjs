@@ -1,3 +1,5 @@
+import { trailPhrases } from './trail-lessons.mjs';
+
 // A star represents one distinct practice question answered correctly.
 // Choose unlit stars first, cycling through the questions after each try.
 export function starsFor(lesson,progress){
@@ -31,6 +33,7 @@ const outlines=[
   '米|を|炊きます。','米国の|会社|です。'
 ];
 export const phrases=new Map(outlines.map(row=>[row.replaceAll('|',''),row.split('|')]));
+for(const [text,parts] of trailPhrases)phrases.set(text,parts);
 
 export function puzzlePieces(japanese){
   const pieces=phrases.get(japanese);

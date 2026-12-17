@@ -67,8 +67,8 @@ export class Models {
     parent.add(item);
     return item;
   }
-  put(shape,tint,x,y,z,w,h,d,rx=0,ry=0,rz=0) {
-    const matrix=new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz));
+  put(shape,tint,x,y,z,w,h,d,rx=0,ry=0,rz=0,order='XYZ') {
+    const matrix=new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz,order));
     matrix.scale(new T.Vector3(w,h,d)).setPosition(x,y,z);
     this.record(shape,tint,matrix,z);
   }

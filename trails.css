@@ -1,0 +1,76 @@
+#trail-dialog{width:min(1000px,95vw);max-height:94dvh;padding:clamp(18px,3vw,34px)}
+#trail-dialog h2{margin:3px 0 4px}
+#trail-dialog>p{margin:0;font-size:15px}
+#trail-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px;text-align:left}
+.trail-option{text-align:left}
+.trail-option:hover{outline:3px solid #e48045}
+.trail-option strong{font:700 20px var(--display);display:block}
+#trail-picker [data-world=wordwood],[data-terrain=wordwood]{--art:url(assets/trail-wordwood.webp)}
+#trail-picker [data-world=workshop],[data-terrain=workshop]{--art:url(assets/trail-workshop.webp)}
+#trail-picker [data-world=sky],[data-terrain=sky]{--art:url(assets/trail-sky.webp)}
+#trail-picker [data-world=frost],[data-terrain=frost]{--art:url(assets/trail-frost.webp)}
+#trail-picker [data-world=coast],[data-terrain=coast]{--art:url(assets/trail-coast.webp)}
+#trail-picker [data-world=festival],[data-terrain=festival]{--art:url(assets/trail-festival.webp)}
+#guide-grid [data-terrain]:not([data-terrain=""]) .card-face:before{background:linear-gradient(#0a1d39ab,#0316359c 50%,#04152ae0),var(--art) center/cover;filter:none}
+#trail-picker button{display:flex;position:relative;isolation:isolate;align-items:flex-start;justify-content:space-between;padding:13px;min-height:clamp(186px,30vh,271px);border-radius:18px;overflow:hidden;background:#153046;box-shadow:0 4px 10px #1b173426;color:#fff}
+#trail-picker button::before,#trail-picker button::after{position:absolute;inset:0;content:"";z-index:-1}
+#trail-picker button::before{background:var(--art) center 44%/cover;transition:transform .4s ease}
+#trail-picker button:hover::before,#trail-picker button:focus-visible::before{transform:scale(1.07)}
+#trail-picker button::after{background:linear-gradient(180deg,#02142c38 0%,transparent 27%,#051b30c7 71%,#041125fa 100%)}
+#trail-picker .trail-number,#trail-picker .trail-check{font:900 13px var(--body,sans-serif);color:white;display:grid;place-items:center;border-radius:24px;min-width:32px;width:auto;height:32px;padding:0 8px;background:#041731a3;border:1px solid #ffffff75}
+#trail-picker .trail-number{background:#fff4db;color:#102438}
+#trail-picker .trail-place{position:absolute;left:16px;bottom:14px;right:8px;line-height:1.15;text-shadow:0 2px 8px #08172b}
+#trail-picker small{font-weight:900;text-transform:uppercase;letter-spacing:.13em;color:#ffda85;font-size:11px}
+#trail-picker strong{font-size:clamp(20px,2.15vw,29px);margin:3px 0 6px}
+#trail-picker [lang=ja]{font:600 14px "Yu Gothic",sans-serif;color:#eeffff}
+#stamp-book{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:6px 0 10px}
+#stamp-book button{display:grid;justify-items:center;gap:3px;padding:5px 0;border-radius:12px;font-size:12px;font-weight:800;color:#706357}
+#stamp-book button:hover,#stamp-book [aria-pressed=true]{background:#efe2c5;color:#193a50}
+#stamp-book [aria-pressed=true] strong{color:#15566a;border-color:currentColor}
+#stamp-goal{font-size:14px;color:#794021;margin:0 0 5px;text-align:center;font-weight:800}
+#stamp-book strong{display:grid;place-items:center;border:3px double #b1a38d;width:43px;height:43px;transform:rotate(-7deg);font:700 23px serif;border-radius:11px;color:#a49680}
+#stamp-book .collected strong{background:#ffebd1;color:#c72f15;border-color:currentColor;box-shadow:0 3px 7px #6d261c24}
+#wardrobe{display:grid;grid-template-columns:160px 1fr 1.16fr;align-items:center;gap:10px;border-radius:16px;border:1px solid #dcceb5;padding:5px 12px 5px 4px;background:#f6edda}
+#outfit-preview{grid-column:1;grid-row:1/3;width:100%;height:130px;padding:0;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse 35% 9% at 50% 85%,#1d1a2f66,transparent),radial-gradient(ellipse at 40% 70%,#507d8b,#173951)}
+#outfit-preview:empty{background:#173951 url(assets/fox.svg) no-repeat center/53%}
+#outfit-preview canvas{display:block;position:static;width:100%;height:100%}
+#coat-colors{display:flex;justify-content:center;gap:7px;grid-column:2;grid-row:1/3;flex-wrap:wrap}
+#scarf-colors,.scarf-details{justify-content:center;text-align:center}
+.scarf-details{align-self:end}
+#scarf-colors{align-self:start}
+#coat-colors button{display:flex;align-items:center;justify-content:center;gap:6px;background:#e6ded1;border-radius:30px;font-weight:800;color:var(--ink);padding:8px 10px}
+#coat-colors [aria-pressed=true]{background:#11384a;color:#fff}
+#coat-colors i{display:block;width:28px;height:23px;border-radius:50% 0 60% 40%;transform:rotate(-15deg);background:linear-gradient(140deg,var(--tip) 30%,var(--fur) 33% 77%,#15071630 95%),var(--fur);box-shadow:inset 0 0 0 1px #53353f1c}
+#scarf-colors{flex-wrap:wrap;justify-content:center}
+@media(max-width:780px){
+  #wardrobe{grid-template-columns:148px 1fr;gap:8px;padding:6px}
+  #coat-colors{grid-row:1}
+  .scarf-details{align-self:center}
+  #scarf-colors{grid-column:1/-1}
+  #trail-picker{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #trail-picker button{min-height:184px;padding:8px}
+  #trail-picker .trail-place{left:10px;bottom:10px}
+  #trail-picker small{font-size:10px;letter-spacing:.08em}
+  #trail-picker [lang=ja]{font-size:12px}
+}
+@media(max-width:520px){
+  #trail-dialog{padding:16px 12px}
+  #trail-dialog h2{font-size:27px}
+  #trail-dialog>p{font-size:13px}
+  #trail-picker{gap:8px;margin-top:12px}
+  #trail-picker button{min-height:clamp(158px,24dvh,198px);border-radius:14px}
+  #trail-picker .trail-number,#trail-picker .trail-check{height:25px;min-width:25px;font-size:11px;padding:0 6px}
+  #trail-picker strong{font-size:18px}
+  #wardrobe{grid-template-columns:37% 1fr}
+  #outfit-preview{height:108px}
+  #coat-colors{gap:3px}
+  #coat-colors button{display:grid;justify-items:center;padding:6px;font-size:11px;gap:2px;border-radius:11px}
+  #coat-colors i{width:21px;height:18px}
+  .scarf-details{font-size:13px}
+  #wardrobe .scarf-details p{font-size:12px}
+  #stamp-book{grid-template-columns:repeat(3,1fr)}
+  #scarf-colors button{width:35px;height:35px}
+}
+@media(prefers-reduced-motion:reduce){
+  #trail-picker button::before{transition:none}
+}

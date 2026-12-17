@@ -1,5 +1,6 @@
 import { GateRun, gateOrder, TAKEOFF } from './gate-run.mjs';
 import { starsFor } from './lessons.mjs';
+import { lessonWorld } from './content.mjs';
 
 const $=id=>document.getElementById(id);
 const focus=el=>el.focus({preventScroll:true});
@@ -46,7 +47,7 @@ export class GateCourse {
     const {engine,lesson,lessonStore,question:q}=this.app;
     this.release();
     this.active=true;this.last=0;this.remainder=0;this.outcome=null;
-    this.stage=engine.renderer.gateStage(engine.world.id);
+    this.stage=engine.renderer.gateStage(lessonWorld(lesson.id)||engine.world.id);
     this.run=new GateRun(gateOrder());
     this.root.hidden=false;
     for(const label of this.labels)label.scrollTop=0;

@@ -52,8 +52,9 @@ export function spatialRoute(template) {
 }
 
 export function steer(p, input, dt) {
-  const axis = Number(input.east) - Number(input.west);
-  p.strafe = approach(p.strafe, axis * 6.3, (axis ? 41 : 58) * dt);
+  const axis = Number(!!input.east) - Number(!!input.west);
+  const grip=p.ice&&p.grounded?(axis?22:14):(axis?41:58);
+  p.strafe = approach(p.strafe, axis * 6.3, grip * dt);
   p.lane = clamp(p.lane + p.strafe * dt, -EDGE, EDGE);
   if (Math.abs(p.lane) === EDGE) p.strafe = 0;
 }

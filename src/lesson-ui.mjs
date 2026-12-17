@@ -1,6 +1,6 @@
 import { GateCourse } from './gate-ui.mjs';
 import { SCARVES, equipped, starCount } from './scarves.mjs';
-import { LESSONS } from './content.mjs';
+import { LESSONS, lessonWorld } from './content.mjs';
 import { starsFor, nextTrial, puzzlePieces, deal } from './lessons.mjs';
 
 const $=id=>document.getElementById(id);
@@ -13,7 +13,7 @@ const starLine=(lit,recent=-1)=>`<span class="stars" role="img" aria-label="${li
 export function collectionCard(lesson,progress){
   // Only the built-in collection uses these trusted card templates.
   const lit=starsFor(lesson,progress),n=LESSONS.indexOf(lesson);
-  return `<button class="guide-entry" data-lesson="${lesson.id}" data-set="${Math.floor(n/3)%4}">
+  return `<button class="guide-entry" data-lesson="${lesson.id}" data-terrain="${lessonWorld(lesson.id)||''}" data-set="${Math.floor(n/3)%4}">
     <span class="card-face"><span class="card-code">${lesson.kind} · ${num(n+1)}</span>
       <b lang="ja" class="guide-word ${lesson.title.length===1?'single':''}">${lesson.title}</b>${starLine(lit)}
     </span>
@@ -81,6 +81,7 @@ export class LessonScroll {
       const {createCompanion}=await import('./scene/companion.mjs');
       this.actor=createCompanion($('fox-stage'));
       if(this.actor){
+        this.actor.setCoat(this.app.engine.renderer.coat);
         this.actor.dress(equipped(this.app.store.value));
         $('fox-fallback').hidden=true;
         $('fox-stage').hidden=false;

@@ -1,9 +1,9 @@
-import { MILL_STAMP } from './waterwheel.mjs';
-import { SENTENCE_STAMP } from './sentence-bridge.mjs';
+import { STAMPS } from './trail-tasks.mjs';
+import { COATS } from './scarves.mjs';
 
 export const STORAGE_KEY = 'quest-kotoba-trail.v1';
-export const DEFAULT_PREFERENCES = Object.freeze({ music: true, sound: true, effects: true, language: 'en', scarf: 0 });
-const TRAIL_STAMPS = [MILL_STAMP, SENTENCE_STAMP];
+export const DEFAULT_PREFERENCES = Object.freeze({ music: true, sound: true, effects: true, language: 'en', scarf: 0, coat:'snow' });
+const TRAIL_STAMPS = Object.values(STAMPS).map(stamp=>stamp.id);
 export function freshProgress() { return { version: 1, attempts: [], stars: [], discovered: [], worlds: {}, stamps: [], preferences: { ...DEFAULT_PREFERENCES }, lastWorld: 'wordwood' }; }
 export function normalizeProgress(value) {
   const result = freshProgress();
@@ -20,7 +20,8 @@ export function normalizeProgress(value) {
   for (const key of ['music', 'sound', 'effects']) if (typeof value.preferences?.[key] === 'boolean') result.preferences[key] = value.preferences[key];
   if (Number.isSafeInteger(value.preferences?.scarf)) result.preferences.scarf=value.preferences.scarf;
   if (['en', 'ne'].includes(value.preferences?.language)) result.preferences.language = value.preferences.language;
-  if (['wordwood', 'workshop', 'sky'].includes(value.lastWorld)) result.lastWorld = value.lastWorld;
+  if (typeof value.lastWorld==='string'&&Object.hasOwn(STAMPS,value.lastWorld)) result.lastWorld = value.lastWorld;
+  if(COATS.some(c=>c.id===value.preferences?.coat))result.preferences.coat=value.preferences.coat;
   return result;
 }
 export function recordAttempt(progress, attempt, now = new Date().toISOString()) {
@@ -45,9 +46,10 @@ export class ProgressStore {
   }
   setPreference(key, value) {
     if (key === 'scarf' && Number.isSafeInteger(value)) this.value.preferences.scarf=value;
+    else if(key==='coat'&&COATS.some(c=>c.id===value))this.value.preferences.coat=value;
     else if (key === 'language') {
       if (value === 'en' || value === 'ne') this.value.preferences.language = value;
-    } else if (Object.hasOwn(DEFAULT_PREFERENCES, key)) this.value.preferences[key] = Boolean(value);
+    } else if (['music','sound','effects'].includes(key)) this.value.preferences[key] = Boolean(value);
     this.save();
   }
   complete(worldId, summary) { const old = this.value.worlds[worldId] || {}; this.value.worlds[worldId] = { completed: true, bestScore: Math.max(Number(old.bestScore) || 0, summary.score), bestTime: Math.min(Number(old.bestTime) || Infinity, summary.time), runs: (Number(old.runs) || 0) + 1 }; this.save(); }

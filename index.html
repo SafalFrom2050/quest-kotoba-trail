@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="shrine.css">
   <link rel="stylesheet" href="crossing.css">
   <link rel="stylesheet" href="lanterns.css">
+  <link rel="stylesheet" href="trails.css">
 </head>
 <body class="is-title">
   <svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -104,7 +105,7 @@
   <dialog id="trail-dialog" aria-labelledby="trails-title" class="small-dialog">
     <button class="dialog-close" data-dismiss aria-label="Close trail selection">×</button>
     <span class="eyebrow">THE FOX COURIER</span><h2 id="trails-title">Choose a trail</h2>
-    <p>The mountain wind scattered nine words. Help Quest the fox carry them back to the shrines to bring the valley to life.</p>
+    <p>Visit three shrines on each trail. Take on the local challenge to earn a stamp.</p>
     <div id="trail-picker"></div>
   </dialog>
   <dialog id="settings-dialog" aria-labelledby="settings-title" class="small-dialog">
@@ -338,12 +339,14 @@
     <div class="guide-head"><div><div class="eyebrow">SHRINE COLLECTION</div><h2 id="guide-title">Field Guide</h2></div>
       <button class="outline-button" id="guide-library-button">My Lessons →</button>
     </div>
-    <p class="guide-intro">Each scroll holds three stars. Answer a different question to light each one.</p>
-    <p class="mill-stamp" id="mill-stamp" hidden><strong>✦ Mill Stamp</strong> · Waterwheel repaired in Windmill Village.</p>
-    <p class="mill-stamp" id="sentence-stamp" hidden><strong>✦ Sentence Stamp</strong> · Sentence Bridge crossed in Sunset Shrine.</p>
+    <p class="guide-intro">Tap a stamp for its challenge and lessons. Each scroll holds three stars.</p>
+    <section id="stamp-book" aria-label="Trail stamps"></section>
+    <p id="stamp-goal" role="status" hidden></p>
     <div class="guide-summary" id="guide-summary"></div>
-    <section id="wardrobe" aria-label="Quest’s scarf">
-      <div><strong id="scarf-name"></strong><p id="scarf-goal"></p></div>
+    <section id="wardrobe" aria-label="Quest’s wardrobe">
+      <button id="outfit-preview" aria-label="Pet Quest in the current outfit" title="Pet Quest"></button>
+      <div id="coat-colors" role="group" aria-label="Choose a coat"></div>
+      <div class="scarf-details"><strong id="scarf-name"></strong><p id="scarf-goal"></p></div>
       <div id="scarf-colors"></div>
     </section>
     <div class="guide-filters" id="guide-filters"><button data-filter="all" class="active">Everything</button><button data-filter="kanji">Kanji</button><button data-filter="grammar">Grammar</button><button data-filter="discovered">Discovered</button></div><div class="guide-grid" id="guide-grid"></div><div class="guide-footer"><span>After-lesson practice is recorded as supported practice.</span><button class="outline-button" id="export-button">Export practice log ↓</button></div>

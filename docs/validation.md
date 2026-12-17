@@ -1,5 +1,29 @@
 # Validation notes
 
+## Six trails · 2026-12-17
+
+- `npm run check` and all 97 Node tests passed. The movement tests take
+  Quest from spawn to the finish with all four new challenges completed
+  in both 3D and classic mode. Additional cases cover missed markers,
+  one-time scoring, taiko timing, save upgrades, scarf unlocks and
+  custom practice on all six maps.
+- The headless Chrome campaign cleared 18 lesson shrines across six worlds
+  using keyboard controls. A second run earned Harvest, Snowbell, Golden Koi
+  and Taiko, checked the stamp filter, equipped Ember and Jade, and verified
+  the saved outfit and discoveries after a reload. The mill and Sentence
+  Bridge stamps have separate movement tests.
+- Checked 66 sets of answer labels at five viewport sizes and 51 lantern
+  puzzles at eight sizes, including 320 × 568 and 568 × 320. No measured
+  text overflow or overlap. The mobile controls were tested in Chrome’s
+  emulated 390 × 844 touch viewport. Physical phones were not tested.
+- `npm run build` produced the standalone file. Chrome with networking
+  disabled opened the file, completed the first shrine and its three
+  questions, solved Lantern Leap, switched outfits, filtered the guide,
+  entered the sea lesson, reached the first shrine of each new trail, and
+  loaded classic mode. No external requests were observed.
+- Screenshots from the local game show [Trail Select](screenshots/trails.jpg)
+  and [Starfall Festival](screenshots/starfall-festival.jpg).
+
 ## Kotoba Trail 3D · 2026-12-17
 
 The release checks covered the Three.js edition and classic mode.

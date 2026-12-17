@@ -1,4 +1,4 @@
-import { equipped, starCount, SCARVES } from './scarves.mjs';
+import { equipped, starCount, SCARVES, COATS } from './scarves.mjs';
 import { LessonScroll, collectionCard } from './lesson-ui.mjs';
 import { bindMenu, titleWind } from './menu.mjs';
 import { GameEngine } from './engine.mjs';
@@ -9,8 +9,7 @@ import { LESSONS, WORLD_LESSONS, findLesson, learningText } from './content.mjs'
 import { WORLDS, getWorld } from './worlds.mjs';
 import { LessonLibraryUI } from './library-ui.mjs';
 import { makePracticeWorld, packLessons } from './packs.mjs';
-import { MILL_STAMP } from './waterwheel.mjs';
-import { SENTENCE_STAMP } from './sentence-bridge.mjs';
+import { STAMPS, taskLabel } from './trail-tasks.mjs';
 import { SentenceBridgeUI } from './sentence-bridge-ui.mjs';
 import { LanternHunt } from './lantern-ui.mjs';
 
@@ -28,6 +27,7 @@ export class QuestApp {
     this.motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
     this.engine = new GameEngine($('game-canvas'),this.atlas,{ onEvent:(type,data)=>this.engineEvent(type,data),pulse:()=>this.audio.pulse(),effects:this.store.value.preferences.effects && !this.motionQuery.matches,lookupLesson:id=>this.findLesson(id) });
     this.engine.renderer = renderer;
+    renderer?.setCoat(this.store.value.preferences.coat);
     renderer?.dress(equipped(this.store.value));
     if (!renderer) {
       $('control-mode').textContent = 'Classic mode · Run to the right, collect sparks, and open three shrines. Use a WebGL 2 browser for the 3D trail.';
@@ -83,6 +83,23 @@ export class QuestApp {
     $('continue-button').addEventListener('click',()=>this.continueLesson());
     $('listen-button').addEventListener('click',()=>this.listen());
     $('wardrobe').hidden=!this.engine.renderer;
+    $('outfit-preview').onclick=()=>{
+      this.scroll.actor?.pet();
+      this.audio.cue('yip');
+    };
+    $('coat-colors').onclick=event=>{
+      const button=event.target.closest('[data-coat]');
+      if(!button)return;
+      const id=button.dataset.coat;
+      this.store.setPreference('coat',id);
+      this.engine.renderer.setCoat(id);
+      this.scroll.actor?.setCoat(id);
+      this.scroll.actor?.pet();
+      this.renderWardrobe();
+      this.audio.cue('yip');
+      this.announce(COATS.find(c=>c.id===id).name+' coat equipped.');
+      $('coat-colors').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+    };
     $('scarf-colors').onclick=event=>{
       const button=event.target.closest('[data-scarf]');
       if(!button||button.disabled)return;
@@ -99,6 +116,15 @@ export class QuestApp {
       if(this.phase==='playing'&&this.engine.renderer?.hitFox(event.clientX,event.clientY))this.petFox();
     });
     $('close-guide-button').addEventListener('click',()=>this.closeGuide());
+    $('stamp-book').addEventListener('click',event=>{
+      const button=event.target.closest('[data-stamp]');
+      if(!button)return;
+      const world=button.dataset.stamp;
+      this.guideFilter=this.guideFilter===world?'all':world;
+      this.renderGuide();
+      $('stamp-book').querySelector('[data-stamp="'+world+'"]').focus({preventScroll:true});
+      this.audio.cue('click');
+    });
     $('guide-dialog').addEventListener('cancel',e=>{e.preventDefault();this.closeGuide();});
     $('guide-filters').addEventListener('click',e=>{const button=e.target.closest('[data-filter]');if(!button)return;this.guideFilter=button.dataset.filter;this.renderGuide();this.audio.cue('click');});
     $('guide-grid').addEventListener('click',e=>{const button=e.target.closest('[data-lesson]');if(button)this.openLesson(button.dataset.lesson,{source:'guide'});});
@@ -119,6 +145,7 @@ export class QuestApp {
     const e=this.engine;
     if(!e.renderer?.fox || performance.now()-(this.lastPet??-1000)<650)return;
     this.lastPet=performance.now();
+    if(e.nearby()?.type==='dig'){e.interact();return;}
     e.renderer.fox.cheer();
     this.audio.cue('yip');
     e.burst(e.player.x+17,e.player.y,12,['#ff5889','#fff2c9','#ffb6ca']);
@@ -187,6 +214,15 @@ export class QuestApp {
   }
   clearControls(){this.scroll.gates.release();this.hunt.release();this.engine.clearInput();this.releaseStick?.();document.querySelectorAll('[data-control]').forEach(b=>b.classList.remove('pressed'));}
   setPhase(phase) {
+    // The scroll and wardrobe are mutually exclusive. Reuse the portrait
+    // renderer and its rig rather than allocating another WebGL context.
+    if(this.engine.renderer&&phase==='guide'){
+      $('outfit-preview').append($('fox-stage'));
+      this.scroll.actor?.gaze(0);
+      void this.scroll.mount();
+    }else if(this.phase==='guide'){
+      $('fox-heart').before($('fox-stage'));
+    }
     this.phase=phase;this.engine.setPhase(phase);this.clearControls();document.body.classList.toggle('is-title',phase==='title');
     const isTitle = phase==='title';
     if (isTitle || phase==='playing') this.inRun = !isTitle;
@@ -241,15 +277,20 @@ export class QuestApp {
     const w = this.engine.world;
     $('banner-kicker').textContent=this.customRun?'MY LESSONS':('TRAIL 0'+(WORLDS.indexOf(getWorld(w.id))+1));
     $('banner-title').textContent=w.name;
-    $('banner-subtitle').textContent=this.engine.renderer?'Follow the sparks. Restore three shrine words.':'Classic mode · Run right to visit the shrines.';
+    $('banner-subtitle').textContent=this.customRun?'Restore three shrine words using your own lessons.':!this.engine.renderer&&w.id==='frost'?'Jump through four bells. Slide right to find the shrines.':w.subtitle;
     $('world-banner').hidden=false;
     clearTimeout(this.bannerTimer); this.bannerTimer=setTimeout(()=>$('world-banner').hidden=true,2700);
   }
   renderTrails(){
     const stamps=this.store.value.stamps;
     $('trail-picker').innerHTML=WORLDS.map((world,i)=>{
-      const subtitle=world.waterwheel&&stamps.includes(MILL_STAMP)?'✦ mill stamp earned':world.sentenceBridge&&stamps.includes(SENTENCE_STAMP)?'✦ sentence stamp earned':world.kicker.toLowerCase();
-      return `<button class="trail-option" data-world="${world.id}"><span class="trail-number">0${i+1}</span><span><strong>${escapeHTML(world.name)}</strong><small>${escapeHTML(subtitle)}</small></span><span class="trail-check">${this.store.value.worlds[world.id]?.completed?'✦':'→'}</span></button>`;
+      const stamp=STAMPS[world.id], complete=this.store.value.worlds[world.id]?.completed;
+      const glyphs=world.shrines.map(s=>findLesson(s.lessonId).title).join('  ·  ');
+      return `<button class="trail-option" data-world="${world.id}" title="${escapeHTML(stamp.goal)}">
+        <span class="trail-number">0${i+1}</span>
+        <span class="trail-check">${stamps.includes(stamp.id)?'✦ Stamped':complete?'✓ Cleared':'↗'}</span>
+        <span class="trail-place"><small>${escapeHTML(world.kicker)}</small><strong>${escapeHTML(world.name)}</strong>
+        <span lang="ja">${escapeHTML(glyphs)}</span></span></button>`;
     }).join('');
   }
   learningText(text){return learningText(text,this.store.value.preferences.language);}
@@ -304,9 +345,16 @@ export class QuestApp {
     if(type==='sentence-tile'){
       this.audio.cue('coin');this.toast(`Paper tile found: ${data.text} · ${data.count} / ${data.total}`);
     }
+    if(type==='surf')this.audio.cue('surf');
+    if(type==='task'){
+      this.audio.cue(({wordwood:'dig',frost:'lantern',coast:'foxfire',festival:'taiko'})[this.engine.world.id],data.perfect?2:1);
+      this.toast(`${data.perfect?'On the beat!':data.name} · ${data.count} / ${data.total} · +${data.reward}`);
+      if(this.engine.world.id!=='wordwood')this.engine.renderer?.fox?.cheer();
+    }
     if(type==='stamp'&&!this.customRun){
-      const name=data.id===MILL_STAMP?'Mill Stamp':data.id===SENTENCE_STAMP?'Sentence Stamp':null;
-      if(name){
+      const stamp=Object.values(STAMPS).find(s=>s.id===data.id);
+      if(stamp){
+        const name=stamp.name+' Stamp';
         this.store.awardStamp(data.id);this.renderTrails();
         this.audio.cue('win');this.toast(`${name} collected! Find it in the field guide.`);this.announce(`${name} collected. 300 bonus points.`);
       }
@@ -334,12 +382,13 @@ export class QuestApp {
     $('shrines-count').textContent=`${s.shrines} / ${w.shrines.length} shrines`;$('score').textContent=String(s.score).padStart(6,'0');$('coins-count').textContent=s.coins;$('combo').textContent=s.combo>=3?`×${s.combo}`:'';$('boost-indicator').hidden=!(s.boost||s.foxfire)||this.phase!=='playing';
     $('boost-indicator').textContent=[s.foxfire?'FOXFIRE '+Math.ceil(s.foxfire)+'s':'',s.boost?'2× SPARKS '+Math.ceil(s.boost)+'s':''].filter(Boolean).join(' · ');
     const bridge=this.engine.sentenceBridge, tileCount=$('sentence-tile-count');
-    tileCount.hidden=!bridge;
-    if(bridge)tileCount.textContent=bridge.built?'Sentence Bridge built':`${bridge.found.size} / ${bridge.site.tiles.length} paper tiles`;
+    tileCount.hidden=!bridge&&!this.engine.task;
+    if(this.engine.task)tileCount.textContent=taskLabel(this.engine);
+    else if(bridge)tileCount.textContent=bridge.built?'Sentence Bridge built':`${bridge.found.size} / ${bridge.site.tiles.length} paper tiles`;
     const target=this.phase==='playing'?this.engine.nearby():null;
     $('interact-button').hidden=!target;
     if(target){
-      const labels={waterwheel:'Talk to the mill keeper','sentence-bridge':target.remaining?'Read the bridge sign':'Build Sentence Bridge',portal:target.ready?'Enter the next adventure':'Find all the shrines'};
+      const labels={dig:'Dig up sprout',waterwheel:'Talk to the mill keeper','sentence-bridge':target.remaining?'Read the bridge sign':'Build Sentence Bridge',portal:target.ready?'Enter the next adventure':'Find all the shrines'};
       $('interact-button').querySelector('span').textContent=labels[target.type]||`${target.solved?'Review':'Explore'} ${this.findLesson(target.lessonId)?.title||'lesson'}`;
     }
     const line = this.engine.renderer ? 'W A S D   Move      Space   Double jump      Shift   Dash      E   Interact' : '← →   Move      Space   Double jump      Shift   Dash      E   Interact';
@@ -410,6 +459,9 @@ export class QuestApp {
   renderWardrobe(){
     if(!this.engine.renderer)return;
     const n=starCount(this.store.value),scarf=equipped(this.store.value);
+    const coat=this.store.value.preferences.coat;
+    $('coat-colors').innerHTML=COATS.map(({id,name,color,tip})=>
+      `<button data-coat="${id}" style="--fur:${color};--tip:${tip}" aria-pressed="${id===coat}"><i></i>${name}</button>`).join('');
     const next=SCARVES.find(item=>item.need>n);
     $('scarf-name').textContent=`Quest’s scarf · ${scarf.name}`;
     $('scarf-goal').textContent=next?`${next.need-n} more ${next.need-n===1?'star':'stars'} to unlock ${next.name}`:'Every color unlocked!';
@@ -419,8 +471,15 @@ export class QuestApp {
   }
   renderGuide(){
     this.renderWardrobe();
-    $('mill-stamp').hidden=!this.store.value.stamps.includes(MILL_STAMP);
-    $('sentence-stamp').hidden=!this.store.value.stamps.includes(SENTENCE_STAMP);
+    const stamps=this.store.value.stamps;
+    $('stamp-book').innerHTML=WORLDS.map(w=>{
+      const stamp=STAMPS[w.id],earned=stamps.includes(stamp.id);
+      return `<button data-stamp="${w.id}" aria-pressed="${this.guideFilter===w.id}" title="${w.name} · ${stamp.goal}" class="${earned?'collected':''}" aria-label="${stamp.name} stamp, ${earned?'earned':stamp.goal}. Show ${w.name} lessons">
+        <strong lang="ja">${stamp.glyph}</strong><span>${stamp.name}</span></button>`;
+    }).join('');
+    const trail=getWorld(this.guideFilter);
+    $('stamp-goal').hidden=!trail;
+    $('stamp-goal').textContent=trail?`${trail.name} · ${STAMPS[trail.id].goal}.`:'';
     const stats=practiceStats(this.store.value);
     const stars=starCount(this.store.value);
     $('guide-summary').innerHTML=`<div class="guide-stat"><strong>${stars} / ${LESSONS.length*3}</strong><span>stars collected</span></div><div class="guide-stat"><strong>${stats.discoveries} / ${LESSONS.length}</strong><span>scrolls found</span></div><div class="guide-stat"><strong>${stats.correct} / ${stats.tries}</strong><span>practice hits</span></div>`;
@@ -429,13 +488,19 @@ export class QuestApp {
       button.classList.toggle('active',active);
       button.setAttribute('aria-pressed',String(active));
     });
-    const lessons=LESSONS.filter(l=>this.guideFilter==='all'||this.guideFilter===l.kind||(this.guideFilter==='discovered'&&this.store.value.discovered.includes(l.id)));
+    const lessons=LESSONS.filter(l=>WORLD_LESSONS[this.guideFilter]?.includes(l.id)||this.guideFilter==='all'||this.guideFilter===l.kind||(this.guideFilter==='discovered'&&this.store.value.discovered.includes(l.id)));
     $('guide-grid').innerHTML=lessons.length?lessons.map(l=>collectionCard(l,this.store.value)).join(''):'<p class="guide-intro">Answer a shrine challenge to collect your first star.</p>';
   }
   showWin(summary){
     (this.customRun?.store||this.store).complete(this.engine.world.id,summary);this.setPhase('win');const w=this.engine.world,index=WORLDS.findIndex(world=>world.id===w.id);
-    $('win-kicker').textContent=`${w.name.toUpperCase()} · CLEARED`;$('win-heading').textContent=index===2?'The mountain sings again.':'Three words returned.';
+    $('win-kicker').textContent=`${w.name.toUpperCase()} · CLEARED`;$('win-heading').textContent=index===WORLDS.length-1?'The night sky sings again.':'Three words returned.';
     $('win-message').textContent=`Three useful ideas, a little courage, and ${summary.coins} word sparks. Carry those connections into your next adventure.`;
+    const task=this.engine.task;
+    if(task){
+      const total=task.markers.length;
+      const result=task.count===total?'✦ '+task.name+' Stamp earned!':task.name+' · '+task.count+' / '+total+' this run.';
+      $('win-message').textContent=`${result} ${task.perfect?task.perfect+' on the beat. ':''}${summary.coins} word sparks collected.`;
+    }
     $('win-stats').innerHTML=`<div><strong>${summary.score}</strong><span>TRAIL SCORE</span></div><div><strong>3 / 3</strong><span>SHRINES</span></div><div><strong>${summary.bestCombo}×</strong><span>BEST COMBO</span></div>`;
     if(this.customRun){$('win-heading').textContent='Your lessons became a path.';$('win-message').textContent=`Three personal discoveries and ${summary.coins} word sparks. Your pack practice is saved separately from the campaign.`;}
     $('next-button').textContent=this.customRun?'My lesson packs →':index===WORLDS.length-1?'Adventure again ↻':'Next adventure →';$('next-button').focus({preventScroll:true});this.renderTrails();this.announce(`${w.name} cleared. All lesson shrines discovered.`);
@@ -449,6 +514,7 @@ export class QuestApp {
     if (!document.hidden) {
       if(this.hunt.active)this.hunt.frame(time);
       else if(this.phase==='lesson')this.scroll.frame(time);
+      else if(this.phase==='guide')this.scroll.actor?.draw(time,this.engine.effects,'wardrobe');
       if(this.phase==='title') this.wind(time,this.engine.effects&&!document.querySelector('dialog[open]'));
       if(this.inRun && !this.scroll.gates.active && !this.hunt.active && (this.phase==='playing'||this.phase==='win'||this.redraw)) {
         this.redraw=false;

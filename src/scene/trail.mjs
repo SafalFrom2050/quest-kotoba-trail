@@ -2,6 +2,8 @@ import * as T from '../../assets/vendor/three.mjs';
 import { DEPTH, altitude, centre, inLane } from '../traverse.mjs';
 import { Models, group, disposeScene, randomStream } from './models.mjs';
 import { THEMES, valley } from './valley.mjs';
+import { seasonalValley } from './seasons.mjs';
+import { taskMarkers } from './markers.mjs';
 import { canopy } from './canopy.mjs';
 import { lightVeil, ground, atmosphere, meadow, driftingPetals } from './shaders.mjs';
 import { glow, glowMap, shrines, at } from './shrines.mjs';
@@ -81,6 +83,60 @@ function effects(model,map) {
   };
 }
 
+// Grounded steps leave alternating prints. Life is measured in simulation
+// time, so opening a lesson pauses the footprints along with the run.
+function footfalls(model,map,actor,climate){
+  const frost=climate==='frost';
+  if(!frost&&climate!=='coast')return ()=>{};
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=96;
+  const ink=canvas.getContext('2d');
+  ink.fillStyle='#fff';
+  function pad(x,y,w,h,angle=0){
+    ink.beginPath();ink.ellipse(x,y,w,h,angle,0,Math.PI*2);ink.fill();
+  }
+  pad(48,64,24,17);
+  for(const s of [-1,1]){
+    pad(48+s*11,23,8,13,s*.07);
+    pad(48+s*30,39,7,11,s*.4);
+  }
+  const shape=new T.PlaneGeometry(.39,.46),texture=new T.CanvasTexture(canvas);
+  const prints=Array.from({length:12},()=>{
+    const material=new T.MeshBasicMaterial({
+      transparent:true,map:texture,depthWrite:false,color:frost?'#174965':'#863a1a'
+    });
+    const step=new T.Mesh(shape,material);step.visible=false;
+    model.scene.add(step);
+    return step;
+  });
+  const clouds=frost?[0,1,2].map(()=>glow(actor.head,map,'#e3faff',0,-.12,-.8,.7)):null;
+  let cursor=0,last;
+  return (engine,t)=>{
+    if(clouds)clouds.forEach((cloud,i)=>{
+      const age=(t*1.19+i*.137)%2;
+      cloud.visible=engine.effects&&age<1;
+      cloud.material.opacity=.5*Math.sin(Math.PI*age);
+      cloud.scale.setScalar(.16+age*.92);
+      cloud.position.set(.065*Math.sin(i+age*4),-.1+age*age*.45,-.8-.44*age);
+    });
+    const p=engine.player,pos=actor.fox.position;
+    if(engine.effects&&p.grounded&&p.support?.type==='ground'&&
+       (!last||last.distanceTo(pos)>.69)&&Math.hypot(p.vx,p.strafe*DEPTH)>48){
+      const step=prints[cursor++%prints.length],yaw=actor.fox.rotation.y;
+      const side=cursor%2?.156:-.156;
+      step.position.set(pos.x+Math.cos(yaw)*side,.018,pos.z-Math.sin(yaw)*side);
+      step.rotation.set(-Math.PI/2,yaw,0,'YXZ');
+      step.userData.born=t;
+      last=pos.clone();
+    }
+    for(const step of prints){
+      const age=t-step.userData.born;
+      step.visible=engine.effects&&age>=0&&age<2.8;
+      if(step.visible)step.material.opacity=.5*(1-age/2.8);
+    }
+  };
+}
+
 export class TrailRenderer {
   constructor(canvas,context){
     this.canvas=canvas;
@@ -113,16 +169,19 @@ export class TrailRenderer {
     scene.background=new T.Color(theme.haze);
     this.skyInputs=atmosphere(scene,this.sky,theme,this.clock);
     ground(scene,this.world,theme);
-    meadow(scene,this.world,theme,rand,this.clock);
-    this.mills=valley(model,this.world,theme,rand);
+    if(!theme.climate)meadow(scene,this.world,theme,rand,this.clock);
+    this.mills=(theme.climate?seasonalValley:valley)(model,this.world,theme,rand);
     const map=glowMap();
     this.shrines=shrines(model,engine,this.clock,map);
+    this.taskDraw=taskMarkers(model,engine,map);
     this.fox=makeFox(model);
+    this.fox.setCoat(this.coat);
+    this.footfalls=footfalls(model,map,this.fox,theme.climate);
     if(this.scarf)this.fox.dress(this.scarf);
     this.fx=effects(model,map);
     this.lightVeil=lightVeil(scene,this.clock,theme);
     this.petals=driftingPetals(scene,theme,rand,this.clock);
-    canopy(model,rand,this.clock);
+    if(!theme.climate)canopy(model,rand,this.clock);
     model.commit();
     this.lastTime=engine.time;
     this.follow=0;
@@ -143,6 +202,10 @@ export class TrailRenderer {
     }
     this.court.reset();
     return this.court;
+  }
+  setCoat(id){
+    this.coat=id;
+    this.fox?.setCoat(id);
   }
   dress(scarf){
     this.scarf=scarf;
@@ -180,7 +243,9 @@ export class TrailRenderer {
     if(Math.abs(p.vx)>20||Math.abs(p.strafe)>.5) this.yaw=-Math.atan2(p.strafe+slope*p.vx/DEPTH,p.vx/DEPTH);
     else if (p.grounded) this.yaw=.79-Math.atan(slope);
     fox.position.set(centre(d)+p.lane,y,-d);
-    this.fox.pose(p,t,dt,this.yaw,engine.effects);
+    this.fox.pose(p,t,dt,this.yaw,engine.effects,{foxfire:engine.foxfire,dig:engine.task?.dig});
+    this.footfalls(engine,t);
+    this.taskDraw(t);
     this.shrines(t,dt);
     this.mills.forEach((mill,i)=>mill.rotation.z=i+t*.69);
     this.petals.visible=engine.effects;

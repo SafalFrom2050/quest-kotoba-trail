@@ -57,7 +57,7 @@ test('unavailable browser storage keeps the game playable in memory',()=>{
 });
 test('every campaign shrine maps to valid, varied learning content',()=>{
   const ids=new Set();for(const l of LESSONS){assert.ok(!ids.has(l.id));ids.add(l.id);assert.equal(l.questions.length,3);assert.ok(l.examples.length>=1);for(const q of l.questions){assert.equal(q.choices.length,3);assert.ok(q.answer>=0&&q.answer<3);assert.ok(q.why.length>20);assert.equal(new Set(q.choices.map(c=>c.text)).size,3);}}
-  assert.equal(LESSONS.length,13);for(const [world,lessons]of Object.entries(WORLD_LESSONS)){assert.equal(lessons.length,3);assert.ok(WORLDS.some(w=>w.id===world));for(const id of lessons)assert.ok(findLesson(id));}
+  assert.equal(LESSONS.length,22);for(const [world,lessons]of Object.entries(WORLD_LESSONS)){assert.equal(lessons.length,3);assert.ok(WORLDS.some(w=>w.id===world));for(const id of lessons)assert.ok(findLesson(id));}
 });
 test('QA practice uses a separate storage namespace from player practice',()=>{
   const calls=[];const storage={getItem:key=>{calls.push(['read',key]);return null;},setItem:(key,value)=>calls.push(['write',key,value])};

@@ -1,5 +1,6 @@
 import { WATERWHEEL_SITE } from './waterwheel.mjs';
 import { SENTENCE_BRIDGE_SITE } from './sentence-bridge.mjs';
+import { EXPEDITIONS } from './expeditions.mjs';
 
 /**
  * Hand-built Quest routes. Coordinates are world pixels; y grows downward.
@@ -17,8 +18,8 @@ export const WORLDS = [
   {
     id: 'wordwood',
     name: 'Ricefield Trail',
-    kicker: 'RICE FIELDS & VILLAGE',
-    subtitle: 'A country path, a few useful words, and a little room to wander.',
+    kicker: 'Buried seeds',
+    subtitle: 'Dig at three glowing sprouts to wake the flowers.',
     accent: '#52764b',
     sky: ['#a8d5d0', '#f9e8b8'],
     width: 4200,
@@ -78,7 +79,7 @@ export const WORLDS = [
   {
     id: 'workshop',
     name: 'Windmill Village',
-    kicker: 'COUNTRY WORKSHOP',
+    kicker: 'Waterwheel lift',
     subtitle: 'Follow the lesson shrines, or stop to help the mill keeper.',
     waterwheel: WATERWHEEL_SITE,
     accent: '#8b703d',
@@ -144,7 +145,7 @@ export const WORLDS = [
   {
     id: 'sky',
     name: 'Sunset Shrine',
-    kicker: 'GRAMMAR GARDEN',
+    kicker: 'Sentence bridge',
     subtitle: 'Follow the lanterns. Paper tiles lead to an optional bridge.',
     sentenceBridge: SENTENCE_BRIDGE_SITE,
     accent: '#836640',
@@ -206,6 +207,7 @@ export const WORLDS = [
     ],
     portal: { x: 4010, y: 480, w: 92, h: 120 },
   },
+  ...EXPEDITIONS,
 ];
 
 export const getWorld = (id) => WORLDS.find((world) => world.id === id);

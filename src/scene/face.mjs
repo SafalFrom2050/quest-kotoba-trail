@@ -16,7 +16,7 @@ export function face(body,{oval,locks,line}){
     [0,.012,-.2,.46,.396],[0,.007,-.074,.498,.42],
     [0,0,.067,.496,.423],[0,0,.196,.452,.391],
     [0,.012,.306,.37,.317],[0,.03,.398,.227,.208],[0,.05,.43,.01]
-  ],{hairs:1600,length:.056,sections:32,tint:(v,u)=>snow.clone().lerp(honey,Math.max(0,.5-v.y)*u)});
+  ],{dye:'head',hairs:1600,length:.056,sections:32,tint:(v,u)=>snow.clone().lerp(honey,Math.max(0,.5-v.y)*u)});
   // Muzzle, dark lower lip and a moving jaw. Keep the nose crisp at game scale.
   const jaw=group(head,0,-.216,-.371);
   oval(jaw,'ivory',0,-.034,-.088,.304,.145,.329,-.06);
@@ -57,7 +57,7 @@ export function face(body,{oval,locks,line}){
     locks(ear,[[0,-.062,0,.168,.14],[0,.026,0,.216,.162],[0,.129,.004,.213,.142],
       [s*.01,.255,.006,.178,.116],[s*.021,.379,.014,.138,.086],[s*.03,.481,.028,.088,.059],
       [s*.036,.559,.047,.043,.039],[s*.038,.601,.067,.004]],
-      {sections:22,hairs:510,seed:12,length:.048,tint:(v,u)=>u>.81?'#b64732':v.z>.02&&u>.56?'#ed6645':'#fff2df'});
+      {dye:'ear',sections:22,hairs:510,seed:12,length:.048,tint:(v,u)=>u>.81?'#b64732':v.z>.02&&u>.56?'#ed6645':'#fff2df'});
     locks(ear,[[0,.04,-.091,.099,.055],[0,.103,-.118,.153,.055],
       [s*.012,.22,-.103,.13,.039],[s*.018,.34,-.079,.096,.03],
       [s*.03,.427,-.052,.056,.018],[s*.037,.525,-.016,.003]],

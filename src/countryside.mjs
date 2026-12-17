@@ -1,6 +1,9 @@
 import { drawProp, drawMesh, getProp, projectPoint, drawRaisedPlatform } from './low-poly.mjs';
 
 export const COUNTRY_THEMES = {
+  frost:{sky:['#132650','#61dedd'],hills:['#84b2ce','#6195bd','#536eaf'],grass:'#ddfaff',leaf:'#83d8e9',flowers:'#fff',sun:'#d2fcff',water:'#3076ac'},
+  coast:{sky:['#40b9df','#fff0a8'],hills:['#8ccfc4','#39b8b1','#409b90'],grass:'#e8cc82',leaf:'#36c691',flowers:'#ffb26e',sun:'#fff6cb',water:'#25b6de'},
+  festival:{sky:['#291447','#eb6087'],hills:['#886592','#624184','#452b6b'],grass:'#9282b9',leaf:'#c168ac',flowers:'#f9bf61',sun:'#ffdcb0',water:'#563d8f'},
   wordwood:{sky:['#a8d5d0','#f9e8b8'],hills:['#b4c7a1','#8eaf83','#729670'],grass:'#77954c',leaf:'#76955e',flowers:'#e9ce9a',sun:'#fff2c0',water:'#78b4b1'},
   workshop:{sky:['#b7d4cf','#f3deb4'],hills:['#b6c2a0','#97ac79','#829863'],grass:'#8f9a50',leaf:'#708953',flowers:'#e8b475',sun:'#ffe6ac',water:'#82b5af'},
   sky:{sky:['#e3bfa5','#fae5b5'],hills:['#c3b3a1','#a4a180','#818c67'],grass:'#9b9858',leaf:'#a78b56',flowers:'#e9a889',sun:'#ffe4a2',water:'#a6bcb0'},

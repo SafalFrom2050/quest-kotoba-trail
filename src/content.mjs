@@ -1,10 +1,15 @@
 // Game practice follows an explanation, so it is always practice with a hint.
 // This module neither reads nor writes the learner's study checkpoints.
 
+import { TRAIL_LESSONS } from './trail-lessons.mjs';
+
 export const WORLD_LESSONS = Object.freeze({
   wordwood: ['gi', 'ron', 'kankei'],
   workshop: ['naosu', 'naoru', 'osore'],
   sky: ['motozuite', 'tameni', 'youni'],
+  frost: ['hidari','migi','tekara'],
+  coast: ['umi','oyogu','tai'],
+  festival: ['matsuri','oto','nagara'],
 });
 
 export const LESSONS = [
@@ -434,6 +439,7 @@ export const LESSONS = [
       },
     ],
   },
+  ...TRAIL_LESSONS,
 ];
 
 export function learningText(text, language = 'en') {
@@ -447,4 +453,8 @@ export function findLesson(id) {
 
 export function lessonForWorld(worldId, index = 0) {
   return findLesson(WORLD_LESSONS[worldId]?.[index]);
+}
+
+export function lessonWorld(id) {
+  return Object.keys(WORLD_LESSONS).find(world=>WORLD_LESSONS[world].includes(id));
 }

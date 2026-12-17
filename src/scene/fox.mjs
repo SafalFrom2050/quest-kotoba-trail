@@ -59,13 +59,13 @@ function leg(body,s,front,{oval,locks}){
   oval(upper,'cream',0,-.305,0,.225,.31,.242);
   locks(lower,[[0,.085,0,.083],[0,-.006,0,.102],[0,-.114,0,.089],
     [0,-.214,0,.072],[0,-.268,0,.073],[0,-.33,0,.055]],
-  {sections:14,hairs:71,length:.048,tint:(v,u)=>u>.52?'#b85438':'#ffe9ce'});
+  {dye:'leg',sections:14,hairs:71,length:.048,tint:(v,u)=>u>.52?'#b85438':'#ffe9ce'});
   oval(ankle,'#9d452c',0,-.049,0,.145,.208,.162);
   oval(foot,'#704038',0,.019,-.025,.167,.159,.237);
   for(let toe=-1;toe<=1;toe++)oval(foot,'ivory',.056*toe,-.017,-.097+.016*Math.abs(toe),.09,.113,.147);
   // Distal joint stays level on contact. Project the shoulder-to-ankle
   // vector onto a two-link chain, with elbows back and stifles forward.
-  return (gait,run,air,dash,dy,pitch,bow,lift,fall,swat)=>{
+  return (gait,run,air,dash,dy,pitch,bow,lift,fall,swat,dig,t)=>{
     const a=gait+(rear?Math.PI:0)+s*.41;
     // Keep the paw moving backwards at trail speed during its short
     // contact phase. Fold the paw under the chest during recovery.
@@ -76,7 +76,7 @@ function leg(body,s,front,{oval,locks}){
     // Reach at launch, tuck during the float, then extend the front
     // paws first for landing. The hind legs follow through underneath.
     const reach=front*(air*(.32-.056*front+.11*Math.abs(fall))+dash*.29)+air*fall*.105;
-    const paw=rear?0:swat*(s===1?1:.55);
+    const paw=rear?0:Math.max(swat*(s===1?1:.55),dig*(.47+s*.46*Math.sin(25*t)));
     const z=.067*s*(1-run)+step*run-reach-(rear?-.081:.043)-(!rear?bow*.17:0)-paw*.17;
     const up=high*.243*run+(.202-.111*Math.abs(fall)-.065*front*fall)*air+.1*dash+(s===1&&!rear?lift*.18:0)+paw*.31;
     const y=root.position.y-.196+dy+Math.sin(pitch)*-root.position.z-up;
@@ -98,14 +98,20 @@ export function makeFox(model,{portrait=false}={}) {
   const fleece=furMaterial();
   const oval=(root,col,...args)=>part(root,'orb',materials[col]||col,...args);
   const line=(root,col,points)=>part(root,coat(points,{sections:9}),materials[col]||col,0,0,0,1,1,1);
-  const locks=(root,points,options)=>part(root,coat(points,options),fleece,0,0,0,1,1,1);
+  const patches=[];
+  const keepTint=(geometry,zone)=>patches.push({zone,attributes:geometry.attributes,snow:geometry.attributes.color.array.slice()});
+  const locks=(root,points,options)=>{
+    const mesh=part(root,coat(points,options),fleece,0,0,0,1,1,1);
+    if(options?.dye)keepTint(mesh.geometry,options.dye);
+    return mesh;
+  };
   const tools={oval,line,locks};
   const legs=[];
   locks(body,[[0,.843,-.754,.064,.081],[0,.839,-.646,.252,.344],
     [0,.852,-.443,.341,.402],[0,.841,-.246,.328,.374],[0,.81,.012,.286,.311],
     [0,.816,.216,.259,.289],[0,.796,.396,.317,.337],[0,.766,.574,.312,.298],
     [0,.75,.693,.219,.212],[0,.745,.786,.012]],
-  {hairs:1500,length:.107,tint:(v,u)=>v.y<.68?'#ffead0':u>.55?'#fff2dd':'#fffaf0'});
+  {dye:'back',hairs:1500,length:.107,tint:(v,u)=>v.y<.68?'#ffead0':u>.55?'#fff2dd':'#fffaf0'});
   const chest=group(body,0,.993,-.493);
   chest.rotation.x=-.28;
   locks(chest,[[0,-.467,-.034,.029],[0,-.342,0,.254,.305],[0,-.214,0,.355,.399],
@@ -124,6 +130,43 @@ export function makeFox(model,{portrait=false}={}) {
   const sway=new T.Vector3();
   const brush=part(tail,brushGeometry(),plumeMaterial(sway),0,0,0,1,1,1);
   brush.frustumCulled=false;
+  keepTint(brush.geometry,'tail');
+  const wisps=portrait?[]:[-1,1].map(side=>{
+    const plume=part(body,brush.geometry,brush.material,0,.755,.562,.8,.8,.8);
+    plume.visible=false;
+    plume.frustumCulled=false;
+    return {plume,side};
+  });
+  let current='snow';
+  function setCoat(id='snow'){
+    if(!id)id='snow';
+    if(id===current)return;
+    current=id;
+    const dusk=id==='dusk';
+    const copper=new T.Color(dusk?'#524d82':'#db5819'), honey=new T.Color(dusk?'#9a98d0':'#fe9a32');
+    const dark=new T.Color(dusk?'#231d45':'#43222a'),tip=new T.Color(dusk?'#9fffff':'#fffaed');
+    const tone=new T.Color(), dye=new T.Color();
+    // Work from the original colour buffer each time. This preserves the
+    // variation across individual guard hairs, even after many outfit swaps.
+    for(const {attributes:{position,color,along},snow,zone} of patches){
+      color.array.set(snow);
+      if(id!=='snow')for(let i=0;i<color.count;i++){
+        const y=position.getY(i), u=along.getX(i), x=position.getX(i);
+        tone.fromBufferAttribute(color,i);
+        const shade=.78+.22*tone.r;
+        dye.copy(copper).lerp(honey,clamp(.39-.35*y+.11*Math.sin(51*x)));
+        let mix=1;
+        if(zone==='back')mix=ease(clamp((y-.535)*5.9));
+        if(zone==='head')mix=ease(clamp((y+.148+Math.abs(x)*.109)*8));
+        if(zone==='ear')dye.lerp(dark,ease(clamp((u-.46)*2.8)));
+        if(zone==='leg')dye.lerp(dark,ease(clamp(u*1.97)));
+        if(zone==='tail')dye.lerp(tip,ease(clamp((u+.027*Math.sin(36*x)-.579)*9)));
+        tone.lerp(dye.multiplyScalar(shade),mix);
+        color.setXYZ(i,tone.r,tone.g,tone.b);
+      }
+      color.needsUpdate=true;
+    }
+  }
   // Folds in the scarf meet at the knot behind the left shoulder.
   const red=new T.MeshLambertMaterial(),coral=red.clone(),fold=red.clone();
   oval(chest,fold,0,.013,.008,.858,.279,.839,-.05);
@@ -147,7 +190,7 @@ export function makeFox(model,{portrait=false}={}) {
   if(portrait)tail.scale.setScalar(.91);
   let gait=0,yaw=portrait?-2.53:1.28, rest=1.1,run=0,air=0,landing=0,grounded=true,happy=0;
   let lag=0,swing=0,interest=0;
-  return {fox,dress,cheer(){happy=1;},pose(p,t,dt,angle,effects,mood={}){
+  return {fox,head,dress,setCoat,cheer(){happy=1;},pose(p,t,dt,angle,effects,mood={}){
     const moving=clamp(Math.hypot(p.vx/242,p.strafe/6.3));
     const blend=1-Math.exp(-dt*14),dash=Number(p.dashTimer>0);
     run+=(moving*Number(p.grounded)-run)*blend;
@@ -161,7 +204,8 @@ export function makeFox(model,{portrait=false}={}) {
     const joy=effects?Math.max(mood.joy||0,Math.sin(happy*Math.PI)):0;
     const puzzled=mood.puzzled||0;
     const look=mood.look||0;
-    const bow=ease(pulse(loop,7.05,1.03))*idle*(1-joy);
+    const dig=effects&&mood.dig?Math.sin(mood.dig*Math.PI/.78):0;
+    const bow=Math.max(dig,ease(pulse(loop,7.05,1.03))*idle*(1-joy));
     const sniff=ease(pulse(loop,4.61,1.12))*idle*(1-joy);
     const beg=Math.max(ease(pulse(loop,2.84,.84)),joy*.7)*idle;
     const clock=effects?t:0;
@@ -197,10 +241,10 @@ export function makeFox(model,{portrait=false}={}) {
     const pitch=-.219*bow-.079*sniff-.118*dash-.12*crouch+.106*Math.cos(gait)*run-p.vy*.000354*air+joy*.14+.23*interest*air+.23*leap;
     body.position.y=dy+hop;
     body.rotation.x=pitch;
-    body.rotation.z=-p.strafe*.021+.031*run*Math.sin(gait)+.095*joy*Math.sin(t*11);
+    body.rotation.z=-p.strafe*(p.ice?.044:.021)+.031*run*Math.sin(gait)+.095*joy*Math.sin(t*11);
     body.scale.set(1+.042*landing,1-.076*dash-.057*landing,1+.16*dash+.069*air);
     const swat=Math.max(interest*air*clamp(.87-.6*fall),leap,joy*idle*.82);
-    for(const move of legs)move(gait,run,Math.max(air,leap*.72),dash,dy,pitch,bow,beg,fall,swat);
+    for(const move of legs)move(gait,run,Math.max(air,leap*.72),dash,dy,pitch,bow,beg,fall,swat,dig,clock);
     head.rotation.y=mood.finish?.67:racing?-.24*look:(portrait?-.61+.145*look:idle*(1.466+.163*Math.sin(clock*1.43)-.87*sniff))-p.strafe*.021;
     head.rotation.x=.064+(racing?.115:0)+Math.sin(clock*2.7)*.051-.056*run-.31*sniff+bow*.164-.19*puzzled+joy*.073;
     head.rotation.z=idle*(.068*Math.sin(clock*2.14)+.264*beg-.144*bow)-.265*puzzled+.097*joy;
@@ -214,7 +258,20 @@ export function makeFox(model,{portrait=false}={}) {
     tail.rotation.y=mood.finish?-.96+.28*wag:portrait?-.93+.13*wag+.1*joy*Math.sin(17*clock):
       .17+.038*run-.076*air-.31*turnSweep+.238*wag+.16*joy*Math.sin(17*clock);
     tail.rotation.x=(portrait?-.228:.035)+.124*run+.38*air+.103*air*fall+Math.sin(gait)*run*.142+.125*Math.cos(clock*2.65)-.19*bow;
+    head.rotation.x-=dig*(.43+.12*Math.cos(clock*25));
+    head.rotation.y*=1-dig;
     tail.rotation.y+=lag;
+    const fan=effects?ease(clamp((mood.foxfire||0)*2.4)):0;
+    if(fan){
+      tail.rotation.y+=(-.82-tail.rotation.y)*fan;
+      tail.rotation.x-=.24*fan;
+    }
+    for(const {plume,side} of wisps){
+      plume.visible=fan>.01;
+      if(!plume.visible)continue;
+      plume.scale.setScalar(fan*.82);
+      plume.rotation.set(-.03+.17*Math.sin(clock*5+side)+.12*air,tail.rotation.y+side*(.85+.09*wag),side*.14,'YXZ');
+    }
     sway.set(.23*wag-.106*run+lag*.66,.143*Math.sin(clock*3.47)+.171*joy-.18*landing,.28*Math.sin(clock*4.7+.4)+.31*run);
     bell.rotation.z=.113*Math.sin(clock*4)+run*.51*Math.cos(gait*2)-lag*.91;
     bell.rotation.x=.51*air*fall-.3*landing;

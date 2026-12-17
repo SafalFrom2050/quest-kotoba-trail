@@ -241,6 +241,7 @@ export class GateStage {
     this.labelHeight=[];
     this.approach=0;this.flight=0;this.pop=0;
     this.actor.dress(this.renderer.scarf);
+    this.actor.setCoat(this.renderer.coat);
   }
   dispose(){disposeScene(this.scene);}
   draw(run,dt,labels,correct,enabled){
