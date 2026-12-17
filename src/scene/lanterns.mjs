@@ -144,6 +144,7 @@ export class LanternStage {
   reset(){
     this.fox.dress(this.renderer.scarf);
     this.fox.setCoat(this.renderer.coat);
+    this.fox.adorn(this.renderer.charm);
     this.follow=0;
     this.dirty=true;
   }

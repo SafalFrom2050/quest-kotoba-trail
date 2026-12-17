@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { defeatGuardian } from '../test-support/duel.mjs';
 import assert from 'node:assert/strict';
 import { GameEngine } from '../src/engine.mjs';
 import { createPlayer, stepPlayer, PHYSICS } from '../src/physics.mjs';
@@ -172,6 +173,7 @@ test('the quest is optional for campaign victory and absent in custom runs', () 
   for (const shrine of engine.world.shrines) engine.learn(shrine.lessonId);
   engine.player.x = engine.world.portal.x; engine.player.y = 544;
   simulate(engine, 1);
+  defeatGuardian(engine);
   assert.equal(engine.phase, 'win'); assert.equal(engine.waterwheel.repaired, false);
   const custom = makePracticeWorld(newPack(examplePacket(), 'waterwheel-test'), 'workshop');
   assert.deepEqual(custom.platforms.map(p => ({ x: p.x, y: p.y, w: p.w, h: p.h })),

@@ -82,6 +82,7 @@ export class LessonScroll {
       this.actor=createCompanion($('fox-stage'));
       if(this.actor){
         this.actor.setCoat(this.app.engine.renderer.coat);
+        this.actor.adorn(this.app.engine.renderer.charm);
         this.actor.dress(equipped(this.app.store.value));
         $('fox-fallback').hidden=true;
         $('fox-stage').hidden=false;

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { defeatGuardian } from '../test-support/duel.mjs';
 import assert from 'node:assert/strict';
 import { createPlayer, stepPlayer, PHYSICS, overlaps } from '../src/physics.mjs';
 import { freshProgress, normalizeProgress, recordAttempt, practiceStats, ProgressStore, STORAGE_KEY } from '../src/progress.mjs';
@@ -73,7 +74,12 @@ test('all routes have safe shrine ground and bounded gap geometry',()=>{
 });
 test('portal stays locked until all shrines are solved and emits victory once',()=>{
   const events=[];const engine=new GameEngine({getContext:()=>({})},{},{onEvent:(type)=>events.push(type),effects:false});engine.start('wordwood');engine.player.x=4010;engine.player.y=544;engine.update(1/120);assert.equal(engine.phase,'playing');
-  for(const id of WORLD_LESSONS.wordwood)engine.learn(id);engine.player.x=4010;engine.player.y=544;engine.update(1/120);assert.equal(engine.phase,'win');engine.update(1/120);assert.equal(events.filter(e=>e==='win').length,1);
+  for(const id of WORLD_LESSONS.wordwood)engine.learn(id);
+  engine.player.x=4010;engine.player.y=544;engine.update(1/120);
+  assert.equal(events.filter(e=>e==='duel').length,1);
+  assert.ok(!events.includes('win'));
+  defeatGuardian(engine);
+  assert.equal(engine.phase,'win');engine.update(1/120);assert.equal(events.filter(e=>e==='win').length,1);
 });
 test('falling respawns safely while retaining solved learning bridges',()=>{
   const engine=new GameEngine({getContext:()=>({})},{},{effects:false});engine.start('workshop');engine.learn('naosu');const checkpoint={...engine.checkpoint};engine.player.y=940;engine.update(1/120);

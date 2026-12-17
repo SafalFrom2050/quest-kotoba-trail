@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="crossing.css">
   <link rel="stylesheet" href="lanterns.css">
   <link rel="stylesheet" href="trails.css">
+  <link rel="stylesheet" href="duel.css">
 </head>
 <body class="is-title">
   <svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -91,9 +92,41 @@
       <button data-control="jump" aria-label="Jump or double jump"><svg><use href="#arrow"/></svg></button>
     </div>
 
+    <section id="duel" hidden tabindex="-1" aria-label="Guardian battle">
+      <div class="duel-flat" hidden><div></div><canvas id="duel-sprite"></canvas></div>
+      <header class="duel-bar">
+        <div class="duel-rival"><small id="duel-kind"></small><h2 id="duel-name"></h2>
+          <div id="duel-seals"><i></i><i></i><i></i></div>
+        </div>
+        <div class="duel-quest"><span>Quest</span><b id="duel-hearts"></b></div>
+        <button id="duel-pause" aria-label="Pause duel" title="Pause · Esc"><svg><use href="#pause"/></svg></button>
+      </header>
+      <div class="duel-scroll">
+        <div id="duel-prompt"></div>
+        <strong lang="ja" id="duel-line"></strong>
+        <div id="duel-steps"></div>
+      </div>
+      <div id="duel-options" aria-label="Battle targets">
+        <button><kbd>1</kbd><span></span></button>
+        <button><kbd>2</kbd><span></span></button>
+        <button><kbd>3</kbd><span></span></button>
+      </div>
+      <div id="duel-result" hidden aria-live="polite"><small></small><strong></strong><p></p></div>
+      <div class="duel-footer">
+        <div id="duel-timing" hidden><div><i></i></div><b></b></div>
+        <div id="duel-rule"></div>
+        <div class="duel-buttons">
+          <button id="duel-hint" aria-pressed="false">Hint <kbd>H</kbd></button>
+          <button id="duel-prev" aria-label="Move left">←</button>
+          <button id="duel-go"><span></span><kbd>Space</kbd></button>
+          <button id="duel-next" aria-label="Move right">→</button>
+          <button id="duel-assist" aria-pressed="false" hidden>Auto beat</button>
+        </div>
+      </div>
+    </section>
     <section class="overlay" id="pause-screen" hidden aria-labelledby="pause-heading">
       <div class="compact-card"><span class="eyebrow">TRAIL PAUSED</span><h2 id="pause-heading">A moment of stillness</h2>
-      <p>Follow the sparks and restore a word at each of the three shrine gates.</p>
+      <p>Restore the three shrines. The guardian at the final gate will test what you learned.</p>
       <button class="primary-button" id="resume-button">Resume journey</button>
       <button class="quiet-button" id="pause-settings">Settings &amp; controls</button><button class="quiet-button" id="restart-button">Restart trail</button><button class="quiet-button" id="pause-home-button">Return to title</button></div>
     </section>
@@ -102,10 +135,17 @@
     </section>
   </main>
 
+  <dialog id="duel-menu" class="small-dialog" aria-labelledby="duel-menu-title">
+    <span class="eyebrow">BATTLE PAUSED</span>
+    <h2 id="duel-menu-title"></h2><p id="duel-guide"></p>
+    <button class="primary-button" id="duel-resume">Resume battle</button>
+    <button class="quiet-button" id="duel-exit"></button>
+  </dialog>
   <dialog id="trail-dialog" aria-labelledby="trails-title" class="small-dialog">
     <button class="dialog-close" data-dismiss aria-label="Close trail selection">×</button>
     <span class="eyebrow">THE FOX COURIER</span><h2 id="trails-title">Choose a trail</h2>
-    <p>Visit three shrines on each trail. Take on the local challenge to earn a stamp.</p>
+    <div id="trail-modes"><button id="campaign-mode" aria-pressed="true">Trails</button><button id="boss-mode" aria-pressed="false">Boss practice</button></div>
+    <p id="trail-description">Restore three shrines, then face the guardian at the final gate.</p>
     <div id="trail-picker"></div>
   </dialog>
   <dialog id="settings-dialog" aria-labelledby="settings-title" class="small-dialog">
@@ -132,6 +172,7 @@
       <dt>Pause</dt><dd>Esc</dd>
     </dl>
     <p>Chain five sparks in 3D to ignite Foxfire. For four seconds, nearby sparks fly to you and you can run through slimes.</p><p>On touchscreens, drag the stick to move. Tap the arrow to jump, the lightning bolt to dash, or a shrine prompt to learn.</p>
+    <p>At the last gate, break the guardian’s three seals. Tap a target or press 1–3, then tap the action button or press Space. Pet Quest for a clue. Try any fight in Trail Select → Boss practice.</p>
   </dialog>
 
   <dialog id="lesson-dialog" class="lesson-dialog" aria-labelledby="lesson-kind lesson-title">
@@ -349,6 +390,7 @@
       <div class="scarf-details"><strong id="scarf-name"></strong><p id="scarf-goal"></p></div>
       <div id="scarf-colors"></div>
     </section>
+    <section id="trophy-book" aria-label="Guardian rewards"><strong id="trophy-name"></strong><div id="trophy-list"></div></section>
     <div class="guide-filters" id="guide-filters"><button data-filter="all" class="active">Everything</button><button data-filter="kanji">Kanji</button><button data-filter="grammar">Grammar</button><button data-filter="discovered">Discovered</button></div><div class="guide-grid" id="guide-grid"></div><div class="guide-footer"><span>After-lesson practice is recorded as supported practice.</span><button class="outline-button" id="export-button">Export practice log ↓</button></div>
   </dialog>
   <dialog id="library-dialog" class="library-dialog" aria-labelledby="library-heading"></dialog>

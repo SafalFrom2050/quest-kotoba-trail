@@ -1,9 +1,18 @@
-# Quest game character asset
+# Character assets
+
+## Guardian battles
+
+The six `boss-*.webp` portraits and `duel-fox.webp` come from the game’s
+Three.js scenes. Run `npm start`, then `npm run render:duels` to render
+them again. The fox sheet contains six poses per row, starting with
+the plain coat, followed by one row for each guardian charm in trail
+order. It lets classic players see Quest during a duel without WebGL.
+
+## Classic trail character
 
 `quest-spritesheet.png` is the original custom Quest character atlas supplied by
-the project owner. No artwork was generated, cropped, recolored, or otherwise
-edited for the game. Canvas source rectangles select existing animation frames
-at runtime.
+the project owner. Canvas source rectangles select the original animation
+frames at runtime.
 
 - Name: Quest, the cheeky pixel adventurer.
 - Provenance: custom character atlas supplied by the project owner, bundled on

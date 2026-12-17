@@ -183,7 +183,34 @@ try {
       if(!index&&!shrine)assert.ok(await page.evaluate(()=>game.engine.foxfire>0));
       assert.equal(await page.evaluate(()=>game.engine.learned.size),shrine+1);
     }
-    await page.keyboard.down('w');await page.waitForSelector('#win-screen');await page.keyboard.up('w');
+    await page.keyboard.down('w');await page.waitForSelector('#duel:visible');await page.keyboard.up('w');
+    assert.equal(await page.evaluate(()=>game.battle.run.id),world);
+    await page.waitForTimeout(900);
+    await shot(world+'-duel');
+    if(!index){
+      await key('Escape');await click('duel-exit');
+      assert.equal(await page.evaluate(()=>game.engine.learned.size),3);
+      await page.keyboard.down('w');await page.waitForSelector('#duel:visible');await page.keyboard.up('w');
+      const wrong=await page.evaluate(()=>game.battle.run.pad.indexOf(1));
+      await key(String(wrong+1));await key('Space');
+      await page.waitForSelector('#duel[data-mode=retry]');
+      assert.equal(await page.evaluate(()=>game.battle.run.health),2);
+      await key('Space');
+    }
+    if(await page.locator('#duel-assist').isVisible())await click('duel-assist');
+    for(let turn=0;turn<16;turn++){
+      await page.waitForFunction(()=>!game.battle.run.casting);
+      const [state,lane]=await page.evaluate(()=>{
+        const r=game.battle.run;
+        return [r.state,r.pad.indexOf(r.expected)];
+      });
+      if(state==='aim')await key(String(lane+1));
+      else assert.ok(['success','cleared'].includes(state),world+' unexpected state '+state);
+      await key('Space');
+      if(state==='cleared')break;
+    }
+    await page.waitForSelector('#win-screen');
+    assert.equal(await page.evaluate(()=>game.store.value.preferences.charm),world);
     fired ||= await page.evaluate(()=>window.rush);
     console.log(world+' cleared',await page.evaluate(()=>game.engine.snapshot()));
     const missed=await page.evaluate(()=>game.engine.task?.markers.filter(m=>!m.done).map(m=>m.x)||[]);
@@ -196,6 +223,9 @@ try {
   await click('title-guide-button');
   assert.equal(await page.locator('.guide-entry').count(),22);
   assert.equal(await page.locator('#stamp-book .collected').count(),4);
+  assert.equal(await page.evaluate(()=>game.store.value.guardians.length),6);
+  await page.locator('#trophy-list [data-charm="frost"]').click();
+  assert.equal(await page.evaluate(()=>game.engine.renderer.charm),'frost');
   await page.locator('[data-stamp=frost]').click();
   assert.equal(await page.locator('.guide-entry').count(),3);
   assert.match(await page.locator('#stamp-goal').textContent(),/Frostbell Pass/);
@@ -225,6 +255,7 @@ try {
   await page.waitForFunction(()=>document.querySelector('#trail-picker button'));
   assert.equal(await page.evaluate(async()=>(await import('./src/main.mjs')).app.engine.renderer.scarf.name),'Jade');
   assert.equal(await page.evaluate(async()=>(await import('./src/main.mjs')).app.engine.renderer.coat),'ember');
+  assert.equal(await page.evaluate(async()=>(await import('./src/main.mjs')).app.engine.renderer.charm),'frost');
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('quest-kotoba-trail.qa.v1')).discovered.length),18);
   assert.equal(await page.evaluate(()=>localStorage.getItem('quest-kotoba-trail.v1')),null);
   await page.close();
@@ -294,7 +325,7 @@ try {
   await classic.keyboard.down('ArrowRight');
   await classic.waitForFunction(()=>game.engine.player.x>165);
   assert.deepEqual(issues,[]);
-  console.log('Passed six trails, four marker challenges, lantern jumps, tile transfer, airborne answers, hints, retries, wardrobe, cards, saves, custom pack, touch controls, reduced motion and classic fallback.');
+  console.log('Passed six trails, six guardians, charm unlocks, four marker challenges, lantern jumps, tile transfer, airborne answers, hints, retries, wardrobe, cards, saves, custom pack, touch controls, reduced motion and classic fallback.');
 } finally{
   await browser.close();
 }

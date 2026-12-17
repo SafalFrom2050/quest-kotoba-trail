@@ -4,6 +4,7 @@ import { coat, brushGeometry, plumeMaterial, furMaterial } from './coat.mjs';
 import { butterfly } from './butterfly.mjs';
 import { SCARVES } from '../scarves.mjs';
 import { face } from './face.mjs';
+import { charms } from './charms.mjs';
 
 const TAU=Math.PI*2;
 const clamp=t=>Math.min(1,Math.max(0,t));
@@ -118,6 +119,7 @@ export function makeFox(model,{portrait=false}={}) {
     [0,-.069,0,.374,.406],[0,.101,0,.356,.371],[0,.292,0,.292,.321],[0,.473,0,.201,.237]],
     {hairs:1310,length:.103,flow:-1});
   const {head,animate}=face(body,tools);
+  const ornaments=charms(model,head);
   const flutter=butterfly(model,head);
   for(const side of [-1,1]){
     for(const front of [-1,1])legs.push(leg(body,side,front,tools));
@@ -190,7 +192,7 @@ export function makeFox(model,{portrait=false}={}) {
   if(portrait)tail.scale.setScalar(.91);
   let gait=0,yaw=portrait?-2.53:1.28, rest=1.1,run=0,air=0,landing=0,grounded=true,happy=0;
   let lag=0,swing=0,interest=0;
-  return {fox,head,dress,setCoat,cheer(){happy=1;},pose(p,t,dt,angle,effects,mood={}){
+  return {fox,head,dress,setCoat,adorn:ornaments.wear,cheer(){happy=1;},pose(p,t,dt,angle,effects,mood={}){
     const moving=clamp(Math.hypot(p.vx/242,p.strafe/6.3));
     const blend=1-Math.exp(-dt*14),dash=Number(p.dashTimer>0);
     run+=(moving*Number(p.grounded)-run)*blend;
@@ -206,9 +208,15 @@ export function makeFox(model,{portrait=false}={}) {
     const look=mood.look||0;
     const dig=effects&&mood.dig?Math.sin(mood.dig*Math.PI/.78):0;
     const bow=Math.max(dig,ease(pulse(loop,7.05,1.03))*idle*(1-joy));
-    const sniff=ease(pulse(loop,4.61,1.12))*idle*(1-joy);
+    const sniff=effects?Math.max(ease(pulse(loop,4.61,1.12))*idle*(1-joy),mood.sniff||0):0;
     const beg=Math.max(ease(pulse(loop,2.84,.84)),joy*.7)*idle;
     const clock=effects?t:0;
+    const brace=effects?(mood.guard||0):0, recoil=effects?(mood.recoil||0):0;
+    const magic=effects?(mood.power||0):0;
+    // The shake travels from the muzzle down the spine. Delay the bell,
+    // scarf and tail so that they settle after the head has stopped.
+    const shake=!mood.race&&effects?idle*pulse(loop,5.82,.586)*(1-joy):0;
+    const ripple=offset=>shake*Math.sin(clock*26-offset);
     const visitor=effects&&!mood.race?ease(clamp((loop-7.9)*2.35))*ease(clamp((11.91-loop)*1.85))*idle*(1-joy):0;
     const perch=ease(clamp((loop-9.1)*2.1))*ease(clamp((11.15-loop)*2.35));
     flutter(clock,visitor,perch,portrait);
@@ -217,7 +225,7 @@ export function makeFox(model,{portrait=false}={}) {
     gait=(gait+dt*(3.6+moving*12.6))%TAU;
     const phase=Math.cos(gait*2);
     const racing=mood.race&&!mood.finish;
-    const crouch=mood.crouch||0;
+    const crouch=Math.max(mood.crouch||0,brace*.88,recoil*.74);
     const heading=portrait?-2.53+look*.071:racing?angle-idle*.11*look:
       mood.finish?2.41:angle+idle*.44;
     const turn=Math.atan2(Math.sin(heading-yaw),Math.cos(heading-yaw))*Math.min(1,dt*11);
@@ -234,16 +242,16 @@ export function makeFox(model,{portrait=false}={}) {
     const leap=Math.sin(Math.PI*toss);
     const hop=(portrait?.28*joy*(1-joy):mood.finish?.12*joy*(1-joy):.32*joy)+.68*leap;
     const pounce=happy>0&&effects&&idle&&!mood.race?ease(clamp(happy))*TAU:0;
-    body.rotation.y=pounce+ease(toss)*TAU;
+    body.rotation.y=pounce+ease(toss)*TAU+.174*ripple(1.12);
     const breath=effects?idle*Math.sin(3.95*clock+.26*Math.sin(clock*1.2)):0;
     chest.scale.set(1+.026*breath,1+.018*breath,1+.021*breath);
     const dy=run*(.028-.081*phase)+idle*Math.sin(clock*3.44)*.012-.102*landing-.132*bow-.05*sniff-.105*dash-.166*crouch;
     const pitch=-.219*bow-.079*sniff-.118*dash-.12*crouch+.106*Math.cos(gait)*run-p.vy*.000354*air+joy*.14+.23*interest*air+.23*leap;
     body.position.y=dy+hop;
     body.rotation.x=pitch;
-    body.rotation.z=-p.strafe*(p.ice?.044:.021)+.031*run*Math.sin(gait)+.095*joy*Math.sin(t*11);
+    body.rotation.z=-p.strafe*(p.ice?.044:.021)+.031*run*Math.sin(gait)+.095*joy*Math.sin(t*11)+.136*ripple(1.77)+.196*recoil;
     body.scale.set(1+.042*landing,1-.076*dash-.057*landing,1+.16*dash+.069*air);
-    const swat=Math.max(interest*air*clamp(.87-.6*fall),leap,joy*idle*.82);
+    const swat=Math.max(interest*air*clamp(.87-.6*fall),leap,joy*idle*.82,magic*.62);
     for(const move of legs)move(gait,run,Math.max(air,leap*.72),dash,dy,pitch,bow,beg,fall,swat,dig,clock);
     head.rotation.y=mood.finish?.67:racing?-.24*look:(portrait?-.61+.145*look:idle*(1.466+.163*Math.sin(clock*1.43)-.87*sniff))-p.strafe*.021;
     head.rotation.x=.064+(racing?.115:0)+Math.sin(clock*2.7)*.051-.056*run-.31*sniff+bow*.164-.19*puzzled+joy*.073;
@@ -253,14 +261,19 @@ export function makeFox(model,{portrait=false}={}) {
     head.position.y=1.325+breath*.013-.049*landing;
     head.rotation.y-=visitor*Math.cos(clock*3.04)*.244*(1-perch);
     head.rotation.z+=.167*perch*visitor;
-    animate(clock,run,dash,joy,puzzled,sniff,look,effects,visitor*perch,air,interest,landing);
+    head.rotation.y+=.479*ripple(0);
+    head.rotation.z+=.244*ripple(.31);
+    head.rotation.x+=.328*magic-.22*brace+.204*recoil;
+    animate(clock,run,dash,joy,puzzled,sniff,look,effects,visitor*perch,air,interest,landing,magic,brace,recoil,shake);
+    ornaments.pose(clock,lag+ripple(.54),landing);
     const wag=Math.sin(clock*4.1+Math.sin(clock*8)*bow);
     tail.rotation.y=mood.finish?-.96+.28*wag:portrait?-.93+.13*wag+.1*joy*Math.sin(17*clock):
       .17+.038*run-.076*air-.31*turnSweep+.238*wag+.16*joy*Math.sin(17*clock);
     tail.rotation.x=(portrait?-.228:.035)+.124*run+.38*air+.103*air*fall+Math.sin(gait)*run*.142+.125*Math.cos(clock*2.65)-.19*bow;
     head.rotation.x-=dig*(.43+.12*Math.cos(clock*25));
     head.rotation.y*=1-dig;
-    tail.rotation.y+=lag;
+    tail.rotation.y+=lag+.37*ripple(3.4);
+    tail.rotation.x+=.48*brace-.264*recoil;
     const fan=effects?ease(clamp((mood.foxfire||0)*2.4)):0;
     if(fan){
       tail.rotation.y+=(-.82-tail.rotation.y)*fan;
@@ -273,7 +286,7 @@ export function makeFox(model,{portrait=false}={}) {
       plume.rotation.set(-.03+.17*Math.sin(clock*5+side)+.12*air,tail.rotation.y+side*(.85+.09*wag),side*.14,'YXZ');
     }
     sway.set(.23*wag-.106*run+lag*.66,.143*Math.sin(clock*3.47)+.171*joy-.18*landing,.28*Math.sin(clock*4.7+.4)+.31*run);
-    bell.rotation.z=.113*Math.sin(clock*4)+run*.51*Math.cos(gait*2)-lag*.91;
+    bell.rotation.z=.113*Math.sin(clock*4)+run*.51*Math.cos(gait*2)-lag*.91+.533*ripple(1.95);
     bell.rotation.x=.51*air*fall-.3*landing;
     for(const wave of ribbons)wave(clock,moving,Math.max(air,leap),turnSweep+lag*1.6,fall);
     fox.scale.setScalar(p.invulnerable>1.28?.87:1);

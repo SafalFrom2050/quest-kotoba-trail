@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { defeatGuardian } from '../test-support/duel.mjs';
 import assert from 'node:assert/strict';
 import { GameEngine } from '../src/engine.mjs';
 import { STAMPS, taskLabel } from '../src/trail-tasks.mjs';
@@ -27,7 +28,7 @@ for(const classic of [false,true])
 for(const id of ['wordwood','frost','coast','festival'])test(id+' challenge is reachable in one continuous '+(classic?'classic':'3D')+' run',()=>{
   const {e,step,events}=play(id,{},classic);
   const task=e.task;
-  for(let i=0;i<120*38&&e.phase!=='win';i++){
+  for(let i=0;i<120*38&&e.phase==='playing';i++){
     const p=e.player,target=e.nearby(),mark=task.markers.find(m=>!m.done);
     const ahead=mark?.x-p.x-17;
     if(target?.type==='dig')e.interact();
@@ -41,6 +42,7 @@ for(const id of ['wordwood','frost','coast','festival'])test(id+' challenge is r
     step({right:true,west:mark?.lane<0,east:mark?.lane>0,
       jumpPressed:p.grounded&&(wave||bell||spikes||gap),dashPressed:drum});
   }
+  defeatGuardian(e);
   assert.equal(e.phase,'win');
   assert.deepEqual(task.markers.filter(m=>!m.done).map(m=>m.x),[]);
   assert.equal(events('task').length,task.markers.length);
@@ -97,6 +99,10 @@ test('all six scenery choices support custom practice independently of campaign 
     assert.equal(e.world.id,world.id);assert.equal(e.task,null);
     assert.equal(e.sentenceBridge,null);assert.equal(e.waterwheel,null);
     assert.deepEqual(e.world.platforms.filter(p=>p.gate).map(p=>p.gate),e.world.shrines.map(s=>s.lessonId));
+    for(const shrine of e.world.shrines)e.learn(shrine.lessonId);
+    e.win();
+    assert.equal(e.phase,'win');
+    assert.equal(e.duel,null);
   }
 });
 test('existing saves can add every stamp, a coat and both new scarf colours',()=>{

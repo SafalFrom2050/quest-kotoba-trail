@@ -1,5 +1,6 @@
 import { STAMPS } from './trail-tasks.mjs';
 import { COATS } from './scarves.mjs';
+import { GUARDIANS,guardianFor } from './guardians.mjs';
 
 export const STORAGE_KEY = 'quest-kotoba-trail.v1';
 export const DEFAULT_PREFERENCES = Object.freeze({ music: true, sound: true, effects: true, language: 'en', scarf: 0, coat:'snow' });
@@ -22,6 +23,8 @@ export function normalizeProgress(value) {
   if (['en', 'ne'].includes(value.preferences?.language)) result.preferences.language = value.preferences.language;
   if (typeof value.lastWorld==='string'&&Object.hasOwn(STAMPS,value.lastWorld)) result.lastWorld = value.lastWorld;
   if(COATS.some(c=>c.id===value.preferences?.coat))result.preferences.coat=value.preferences.coat;
+  if(Array.isArray(value.guardians))result.guardians=Object.keys(GUARDIANS).filter(id=>value.guardians.includes(id));
+  if(result.guardians?.includes(value.preferences?.charm))result.preferences.charm=value.preferences.charm;
   return result;
 }
 export function recordAttempt(progress, attempt, now = new Date().toISOString()) {
@@ -44,8 +47,17 @@ export class ProgressStore {
     if (!TRAIL_STAMPS.includes(id) || this.value.stamps.includes(id)) return;
     this.value.stamps.push(id); this.save();
   }
+  unlockCharm(id){
+    if(!guardianFor(id))return;
+    this.value.guardians??=[];
+    if(this.value.guardians.includes(id))return;
+    this.value.guardians.push(id);
+    this.setPreference('charm',id);
+  }
   setPreference(key, value) {
     if (key === 'scarf' && Number.isSafeInteger(value)) this.value.preferences.scarf=value;
+    else if(key==='charm'&&this.value.guardians?.includes(value))this.value.preferences.charm=value;
+    else if(key==='charm'&&!value)delete this.value.preferences.charm;
     else if(key==='coat'&&COATS.some(c=>c.id===value))this.value.preferences.coat=value;
     else if (key === 'language') {
       if (value === 'en' || value === 'ne') this.value.preferences.language = value;

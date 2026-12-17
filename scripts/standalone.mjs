@@ -17,7 +17,7 @@ const {outputFiles:[script]}=await build({
   plugins:[{
     name:'embed-game-images',
     setup(builder){
-      builder.onLoad({filter:/[\\/](main|trail)\.mjs$/},({path})=>({
+      builder.onLoad({filter:/[\\/](main|trail|duel-ui)\.mjs$/},({path})=>({
         contents:read(path).replace(/new URL\(['"](?:\.\.\/)+(assets\/[^'"]+)['"],\s*import\.meta\.url\)\.href/g,
           (_,file)=>JSON.stringify(embed(file))),
         loader:'js',

@@ -4,11 +4,12 @@
 
 Learn Japanese by guiding Quest the fox through six 3D worlds. Steer through
 an ice arch marked 左, jump through the gate with the right answer, or catch
-phrases in midair to build a sentence.
+phrases in midair to build a sentence. At the last gate, use all three
+shrine lessons to defeat the trail’s guardian.
 
 [![Quest at Starfall Festival, facing a pair of taiko drums under fireworks](docs/screenshots/starfall-festival.jpg)](https://gamesp.xyz/quest-kotoba-trail/)
 
-**18 shrines · 22 lessons · 51 sentence puzzles · 66 practice questions**
+**6 guardians · 18 shrines · 22 lessons · 51 sentence puzzles · 66 practice questions**
 
 ## Your first run
 
@@ -21,16 +22,19 @@ phrases in midair to build a sentence.
 3. Choose **Run the gates**. Aim for the answer and jump through it.
    Solving the puzzle and answering correctly gives Quest four seconds
    of Foxfire back on the trail.
+4. Restore the other two shrines and enter the final gate. When Shiro
+   shows **左に曲がってから、右に曲がります。**, glide left, then right.
+   **～てから** tells you which turn comes first.
 
 **Start Journey** takes you to your last trail. **Field Guide** lets you
-practice any lesson, see your stamps, and try on coats and scarves.
+practice any lesson, see your stamps, and try on coats, scarves and charms.
 
 ## Six worlds
 
 ![Trail Select and the six shrine routes](docs/screenshots/trails.jpg)
 
-All six trails are open from the start. Restore three shrines to finish a
-trail. Its optional challenge earns a stamp and 300 bonus points. Tap a
+All six trails are open from the start. Restore three shrines to unlock the
+guardian. Each trail also has an optional challenge worth a stamp and 300 bonus points. Tap a
 stamp in the **Field Guide** to see the goal and practice that trail’s lessons.
 
 | Trail | Lessons | How to earn the stamp |
@@ -46,6 +50,34 @@ The Field Guide has four extra lessons on 民, ～により, 実 and 米. Each
 lesson includes Japanese examples, readings in kana and romaji, English
 meanings, and memory notes in English or Romanized Nepalish.
 
+## Guardian battles
+
+![Quest faces Sumi in a bamboo grove and searches for the missing kanji in 会議](docs/screenshots/guardian-duel.jpg)
+
+For a quick match, open [**Trail Select → Boss practice**](docs/screenshots/guardians.jpg). Face any
+guardian immediately and preview its charm. Defeat it at the end of
+its trail to keep the charm. Switch between earned charms in **Field Guide**.
+
+| Guardian | How to break the three seals | Quest’s reward |
+| --- | --- | --- |
+| Sumi · Ink Tanuki | Sniff out hidden kanji and dig up the missing part of a word such as 結論. | Leaf sprout |
+| Hagane · Clockwork Owl | Turn the gears to lock a word in the middle. A clock needs 直す, while an illness calls for 治す. | Cog goggles |
+| Akane · Sunset Crane | Jump for three phrases in Japanese sentence order. Build a new sentence for each seal. | Feather and blossom |
+| Shiro · Frost Kirin | Read a Japanese route and glide through each turn in sequence. | Ice antlers |
+| Nami · Tide Dragon | Complete a sentence about the sea, then surf jump when the wave reaches gold. | Coral crown |
+| Raika · Thunder Tiger | Choose a drum by its word. Echo one, two and finally three beats on that drum. | Festival headband |
+
+Take as long as you like to read. A wrong answer costs one of three hearts
+and reveals a clue. Reviving Quest preserves the broken seals and any
+correct steps. Missed beats and low waves are free to retry. **Assist** removes
+the timing requirement and starts enabled with reduced motion.
+
+Each seal earns 250 points on the first try, or 150 after a clue or an
+incorrect answer. Practice leaves campaign scores and the lesson log alone.
+Pause and choose **Return to trail** to take a break from a campaign duel.
+Walk back into the portal to resume it during the same run. Personal lesson
+packs still finish after three shrines.
+
 ## Controls
 
 | Action | Keyboard | Touch |
@@ -58,6 +90,9 @@ meanings, and memory notes in English or Romanized Nepalish.
 | Aim at an answer gate | A / D, ← / → or 1–3 | Swipe sideways or tap a lane |
 | Run and jump through a gate | Space or Enter | Swipe up or tap Run & jump |
 | Reveal a clue | H | Tap Hint |
+| Aim during a duel | A / D, ← / → or 1–3 | Tap a target or swipe sideways |
+| Use the selected move | Space, ↑ or E | Tap the action button or swipe up |
+| Ask Quest for a clue in battle | F or H | Tap the fox or Hint |
 | Answer in Cards mode | 1 / 2 / 3 | Tap an answer |
 | Continue | Enter | Tap Continue |
 | Pet Quest in 3D | F | Tap the fox |
@@ -186,12 +221,15 @@ Jointed legs follow a contact and swing cycle. Each trail has its own foliage,
 light and sky colours. GLSL animates the meadow, water, drifting petals, gate
 seals, aurora, fireworks, sunbeams and dash streaks. Watch for paw prints on
 the snow and sand, frosty breath and three tails when Foxfire ignites.
+Quest shakes from nose to tail, sniffs for kanji, braces for a counter and
+lifts a paw to celebrate. The bell and headwear follow turns and landings.
 [See the title](docs/screenshots/fox-title.jpg) and
 [phone layout](docs/screenshots/fox-mobile.jpg).
 
 Web Audio synthesizes six original pentatonic scores with bells, plucked
 tones, drum accents, wind and stereo echoes. Spark chimes follow the combo.
-Music softens during lessons, and switching tabs pauses the run and mutes
+Each guardian has a musical entrance, and the tiger’s drum cue follows the
+visible timing ring. Music softens during lessons, and switching tabs pauses the run and mutes
 sound. Music, effects and motion have separate controls. Reduced motion follows
 the system preference. **Listen** uses an installed Japanese speech voice
 when available.
@@ -224,6 +262,7 @@ test it in Chrome with networking disabled.
   collisions and the cross-trail dimension.
 - `src/worlds.mjs` and `src/expeditions.mjs` define the six routes.
 - `src/content.mjs` and `src/trail-lessons.mjs` hold the Japanese lessons.
+- `src/guardians.mjs` holds the 18 boss challenges. `src/duel.mjs` runs the battles in both renderers.
 - `src/trail-tasks.mjs` tracks side challenges. `src/scene/seasons.mjs` and
   `src/scene/markers.mjs` draw the new environments and interactive objects.
 - `src/audio.mjs` synthesizes music and sound effects.
@@ -238,6 +277,9 @@ For the campaign browser check, start the server with `npm start`, then run
 `npm run smoke` in another terminal. The browser scripts use Chrome. Set
 `CHROME_PATH` for a different Chromium executable and `TRAIL_URL` for another
 local server. The `?qa=1` flag isolates test attempts from ordinary practice.
+Use `npm run check:duels` to play all six fights with simulated touch in 3D
+and classic mode. With the server running, `npm run render:duels` regenerates
+the portraits and classic fox sprites directly from the Three.js models.
 See [validation notes](docs/validation.md) for the test scope.
 
 ## Contribute

@@ -21,6 +21,7 @@ export function createCompanion(canvas){
   let last=0,t=0,pet=0,target=0,prior='';
   return {
     setCoat(id){actor.setCoat(id);prior='';},
+    adorn(id){actor.adorn(id);prior='';},
     dress(scarf){actor.dress(scarf);prior='';},
     gaze(value){target=value;},
     pet(){pet=1;},

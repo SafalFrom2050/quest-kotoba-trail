@@ -144,6 +144,12 @@ export class SoundEngine {
     const f=index=>pitch(this.world,index);
     const root=score.chords[bar];
     const active=this.mode==='playing';
+    if(this.mode==='duel'){
+      // Leave the low beat to the tiger's visible drum cue.
+      if(this.world!=='festival'&&(i===0||i===3||i===6))this.drum(bus,t,i===0?.63:.35);
+      if(i%2===0)this.note(bus,t,f(root-10+(i===6?2:0)),.38,.34,{type:'triangle',to:f(root-11)});
+      if(i%2)this.bell(bus,t,f(root+[0,2,5,3][i>>1]),.082,i%4===1?-.53:.53,.49);
+    }
     if(active&&this.world==='festival'&&i%2===0)this.drum(bus,t,i===0?.58:.29);
     if(i===0) {
       for(const semitones of [0,7,12,19]){
@@ -182,7 +188,29 @@ export class SoundEngine {
     const bus=this.fxBus,t=this.context.currentTime+.005;
     const f=n=>pitch(this.world,n);
     const bell=(n,delay,amp,pan=0)=>this.bell(bus,t+delay,f(n),amp,pan);
-    if(kind==='taiko'){
+    if(kind==='challenge'){
+      const call={
+        wordwood:[1,0,3,5],workshop:[5,2,5,2,7],sky:[-2,0,3,7,10],
+        frost:[9,7,4,5,2],coast:[0,-2,1,3,6],festival:[-4,1,0]
+      }[this.world];
+      this.rush(bus,t,160,1850,.83,.26);
+      this.drum(bus,t,.7);
+      call.forEach((n,i)=>bell(n,.136*i,.2,Math.sin(i*2)*.58));
+    } else if(kind==='pulse'){
+      this.drum(bus,t,.53);
+      this.note(bus,t,660,.066,.075,{type:'triangle',to:330});
+    } else if(kind==='spell'){
+      this.rush(bus,t,430,6600,.69,.34,-.3);
+      [0,3,5,7,10].forEach((n,i)=>this.note(bus,t+i*.115,f(n),.366,.139,{to:f(n+2),pan:i*.3-.6}));
+    } else if(kind==='warning'){
+      this.rush(bus,t,3900,270,.86,.41,.31);
+      this.note(bus,t,f(2),.87,.28,{type:'triangle',to:f(-9)});
+      this.drum(bus,t+.2,.59);
+    } else if(kind==='shatter'){
+      this.drum(bus,t,.79);
+      this.rush(bus,t,6300,520,.48,.37);
+      [12,7,9,5,10,12].forEach((n,i)=>bell(n,.041*i,.173,Math.cos(i*3)*.69));
+    } else if(kind==='taiko'){
       this.drum(bus,t,.84);
       this.note(bus,t,138,.45,.31,{type:'triangle',to:51});
       this.rush(bus,t,420,3200,.09,.26);
@@ -258,7 +286,7 @@ export class SoundEngine {
   applyGains(){
     if(!this.context)return;
     const t=this.context.currentTime;
-    const level=this.mode==='playing'?.39:this.mode==='title'?.23:.093;
+    const level=this.mode==='duel'?.34:this.mode==='playing'?.39:this.mode==='title'?.23:.093;
     this.musicBus.gain.setTargetAtTime(this.music?level:0,t,.09);
     this.fxBus.gain.setTargetAtTime(this.sound?.65:0,t,.025);
     this.master.gain.setTargetAtTime(this.mutedByVisibility||(!this.sound&&!this.music)?0:.79,t,.03);

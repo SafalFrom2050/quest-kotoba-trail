@@ -90,13 +90,14 @@ export function face(body,{oval,locks,line}){
     brows.push({brow,s});
   }
   line(head,lacquer,[[0,.109,-.469,.001],[0,.218,-.41,.043],[0,.34,-.305,.001]]);
-  return {head,animate(t,run,dash,joy,puzzled,sniff,target,enabled,perch,air,interest,landing){
+  return {head,animate(t,run,dash,joy,puzzled,sniff,target,enabled,perch,air,interest,landing,magic,brace,recoil,shake){
     const cycle=t%5.73, blink=enabled?Math.max(0,1-Math.min(Math.abs(cycle-2.35),Math.abs(cycle-5.25))*8):0;
-    const smile=Math.max(blink,joy*joy,perch*.41,landing*.45);
+    const smile=Math.max(blink,joy*joy,perch*.41,landing*.45,recoil,shake*1.18);
     const pant=enabled?(run+joy)*Math.sin(14*t):0;
     nose.position.y=-.081+sniff*.009*Math.sin(t*24);
     jaw.rotation.x=-.007-run*.17-joy*.203-(enabled?.03*Math.sin(5*t):0)-.041*pant;
-    tongue.visible=run+joy>.28;
+    jaw.rotation.x-=magic*.367;
+    tongue.visible=run+joy+magic>.28;
     tongue.position.z=-.212-.055*(run+joy);
     tongue.rotation.x=-.21+.19*pant;
     for(const {eye,gaze,lid,s} of eyes){
@@ -106,7 +107,7 @@ export function face(body,{oval,locks,line}){
       eye.scale.y=(1-.91*close)*(1+.054*interest);
       eye.visible=close<.65;lid.visible=!eye.visible;
       gaze.position.x=target*.01-s*perch*.017;
-      gaze.position.y=interest*.016;
+      gaze.position.y=interest*.016+.019*(brace+magic);
     }
     for(const {brow,s} of brows)brow.rotation.z=s*(joy*.2-puzzled*.46)-puzzled*.22;
     for(const {ear,s} of ears){
@@ -114,6 +115,7 @@ export function face(body,{oval,locks,line}){
       ear.rotation.x=.075+dash*.91+run*(.36+.096*Math.cos(15*t))+twitch*.38+.32*puzzled+.292*air+.32*landing;
       ear.rotation.z=-s*(.325+.14*sniff+.26*puzzled+.11*joy+.18*perch+.15*twitch+.17*landing-.094*interest);
       ear.rotation.y=-s*(.24+.12*target+.26*twitch)+.24*interest*target;
+      ear.rotation.x+=brace*.63+recoil*.74-.18*magic+shake*Math.sin(t*26-s*.56)*.49;
     }
   }};
 }

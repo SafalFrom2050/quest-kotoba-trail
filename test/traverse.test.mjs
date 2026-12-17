@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { defeatGuardian } from '../test-support/duel.mjs';
 import assert from 'node:assert/strict';
 import { GameEngine } from '../src/engine.mjs';
 import { spatialRoute, EDGE } from '../src/traverse.mjs';
@@ -43,7 +44,7 @@ for(const w of WORLDS)test('movement from spawn to finish through all three seal
   const {e,step,events}=run(w.id);
   // Play continuously. Clear gaps with a running jump, dash through enemies.
   let previousJump=-1;
-  for(let frame=0;frame<120*38 && e.phase!=='win';frame++){
+  for(let frame=0;frame<120*38 && e.phase==='playing';frame++){
     const p=e.player;
     const edge=w.platforms.find(pf=>pf.type==='ground'&&pf.x+pf.w>p.x&&pf.x+pf.w<p.x+67&&
       !e.activePlatforms().some(other=>other.x===pf.x+pf.w));
@@ -60,6 +61,7 @@ for(const w of WORLDS)test('movement from spawn to finish through all three seal
     if(jump)previousJump=frame;
     step(1,{right:true,jumpPressed:jump,dashPressed:!!enemy&&!edge});
   }
+  defeatGuardian(e);
   assert.equal(e.phase,'win',JSON.stringify(e.snapshot())+' at '+e.player.x);
   assert.equal(e.learned.size,3);
   assert.equal(events.filter(a=>a.type==='win').length,1);

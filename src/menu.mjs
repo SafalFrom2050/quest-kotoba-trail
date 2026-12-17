@@ -18,7 +18,7 @@ export function bindMenu(app) {
     if (app.phase === 'playing') app.pause();
     open('settings-dialog');
   };
-  $('trails-button').onclick = () => open('trail-dialog');
+  $('trails-button').onclick = () => {app.renderTrails();open('trail-dialog');};
   $('controls-button').onclick = $('settings-controls').onclick = () => open('controls-dialog');
   const full = $('fullscreen-button');
   full.hidden = !document.fullscreenEnabled;

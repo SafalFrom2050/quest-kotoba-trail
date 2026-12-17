@@ -12,7 +12,7 @@ await build({
     Float32BufferAttribute, Fog, FogExp2, Group, HemisphereLight, IcosahedronGeometry,
     InstancedBufferAttribute, InstancedMesh, LatheGeometry, LinearFilter, Matrix4,
     Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, NormalBlending,
-    Object3D, OctahedronGeometry, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry,
+    Object3D, OctahedronGeometry, OrthographicCamera, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry,
     Points, PointsMaterial, Quaternion, RingGeometry, Scene, ShaderMaterial,
     SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader,
     TorusGeometry, Vector2, Vector3, WebGLRenderer

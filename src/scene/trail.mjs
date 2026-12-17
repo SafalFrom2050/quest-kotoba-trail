@@ -10,6 +10,7 @@ import { glow, glowMap, shrines, at } from './shrines.mjs';
 import { GateStage } from './crossing.mjs';
 import { LanternStage } from './lanterns.mjs';
 import { makeFox } from './fox.mjs';
+import { Arena } from './arena.mjs';
 
 function effects(model,map) {
   // One reusable buffer for jump dust, spiral sparks and dash echoes.
@@ -176,6 +177,7 @@ export class TrailRenderer {
     this.taskDraw=taskMarkers(model,engine,map);
     this.fox=makeFox(model);
     this.fox.setCoat(this.coat);
+    this.fox.adorn(this.charm);
     this.footfalls=footfalls(model,map,this.fox,theme.climate);
     if(this.scarf)this.fox.dress(this.scarf);
     this.fx=effects(model,map);
@@ -190,6 +192,7 @@ export class TrailRenderer {
     this.zoom=0;
     this.width=0;
   }
+  battleStage(boss){return new Arena(this,boss);}
   lanternStage(){
     this.garden??=new LanternStage(this);
     this.garden.reset();
@@ -202,6 +205,9 @@ export class TrailRenderer {
     }
     this.court.reset();
     return this.court;
+  }
+  adorn(id){
+    this.charm=id;this.fox?.adorn(id);
   }
   setCoat(id){
     this.coat=id;

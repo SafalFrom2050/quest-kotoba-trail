@@ -78,11 +78,36 @@ try {
     await page.keyboard.press('Escape');
     await page.click('#pause-home-button');
   }
+  await page.click('#trails-button');
+  await page.click('#boss-mode');
+  const sky=page.locator('[data-boss="sky"]');
+  assert.ok(await sky.evaluate(el=>getComputedStyle(el,'::before').backgroundImage.includes('data:image/webp')));
+  await sky.click();
+  await page.waitForSelector('#duel[data-rival="sky"]:visible');
+  await page.locator('#duel-options').getByText('データ',{exact:true}).click();
+  await page.keyboard.press('Space');
+  await page.waitForSelector('#duel-options button:disabled:visible');
+  await page.waitForFunction(()=>document.querySelector('#duel-steps').textContent.includes('データ'));
+  await page.keyboard.press('Escape');
+  await page.click('#duel-exit');
+  await page.waitForSelector('#trail-dialog[open]');
   await page.goto(location.href+'?classic=1&qa=1');
+  await page.click('#trails-button');
+  await page.click('#boss-mode');
+  await page.click('[data-boss="festival"]');
+  await page.waitForSelector('#duel .duel-flat:visible');
+  await page.waitForFunction(()=>{
+    const sprite=document.querySelector('#duel-sprite');
+    const {data}=sprite.getContext('2d').getImageData(sprite.width/2-80,sprite.height*.7,160,30);
+    return data.some((v,i)=>i%4===3&&v>200);
+  });
+  await page.click('#duel-pause');
+  await page.click('#duel-exit');
+  await page.keyboard.press('Escape');
   await page.click('#start-button');
   await page.waitForSelector('#game-canvas:visible');
   assert.deepEqual(errors,[]);
-  console.log('Offline file passed shrines, lanterns, gates, wardrobe, all three new trails and classic fallback with zero external requests.');
+  console.log('Offline file passed shrines, lanterns, gates, wardrobe, three new trails, crane duel and classic fallback with zero external requests.');
 } finally {
   await browser.close();
 }

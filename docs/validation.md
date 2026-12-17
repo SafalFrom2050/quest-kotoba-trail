@@ -1,5 +1,28 @@
 # Validation notes
 
+## Guardian battles · 2026-12-17
+
+- The syntax check and all 108 Node tests passed. Each guardian uses its
+  trail’s three lessons in order. Tests cover shuffled answers, multi-step
+  routes, clue scoring, counters, revival, missed beats, retreat, one-time
+  victory points, save migration and custom packs.
+- The Chrome campaign went through 18 shrines, all six battles and the
+  six charm unlocks. It left and re-entered Sumi’s arena, retried an
+  incorrect answer, enabled timing assist against Nami and Raika and
+  checked the selected charm after reloading.
+- The separate touch run completed all six practice fights in 3D at
+  390 × 844 and in classic mode at 320 × 568. It timed the waves and
+  drum hits manually and checked that practice left the campaign save
+  unchanged. Both viewports used Chrome touch emulation.
+- Measured the battle text and controls in 14 viewport sizes from
+  320 × 568 to 1920 × 1080. No overlaps or text overflow were detected
+  in the tested prompts, targets, controls or results. Physical devices
+  were outside this check.
+- The standalone Chrome check opened the game with networking disabled
+  and collected a phrase in Akane’s arena. Portraits are bundled with
+  the game. See [the six guardians](screenshots/guardians.jpg) and
+  [Sumi’s grove](screenshots/guardian-duel.jpg).
+
 ## Six trails · 2026-12-17
 
 - `npm run check` and all 97 Node tests passed. The movement tests take

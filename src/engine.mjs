@@ -6,6 +6,7 @@ import { drawCountryside, drawCountryWater, drawCountryPlatform, drawCountryShri
 import { MILL_STAMP, createWaterwheel, advanceWaterwheel } from './waterwheel.mjs';
 import { SENTENCE_STAMP, createSentenceBridge, checkSentenceBridge } from './sentence-bridge.mjs';
 import { createTask, dig, sprout, updateTask, drawTask } from './trail-tasks.mjs';
+import { Duel } from './duel.mjs';
 
 const rand = (min, max) => min + Math.random() * (max - min);
 const pixelFont = '"Yu Gothic", "Noto Sans JP", sans-serif';
@@ -25,6 +26,7 @@ export class GameEngine {
     this.player = createPlayer(this.world.spawn); this.player.y = 544;
     if (this.renderer) Object.assign(this.player, { lane:0, strafe:0, runSpeed:242 });
     this.task=createTask(this.world,Boolean(this.renderer));
+    this.duel=null;
     this.player.ice=this.world.id==='frost';
     if(this.player.ice)this.player.runSpeed=this.renderer?284:362;
     this.shake = this.flash = this.hitStop = 0;
@@ -131,7 +133,32 @@ export class GameEngine {
     this.flash = this.effects ? .1 : 0; this.shake = this.effects ? .15 : 0;
     this.onEvent('learned', { id, fresh, ...this.snapshot() });
   }
-  win() { if (this.phase !== 'playing' || this.learned.size !== this.world.shrines.length) return; this.phase = 'win'; this.clearInput(); this.burst(this.player.x, this.player.y - 20, 140, ['#7af5cf','#ffe49b','#9ac4ff','#ffffff']); this.onEvent('win', this.snapshot()); }
+  win(){
+    if(this.phase!=='playing'||!this.world.shrines.every(s=>this.learned.has(s.lessonId)))return;
+    if(!this.world.practice){
+      this.duel??=new Duel(this.world.id,{assist:!this.effects});
+      this.setPhase('duel');
+      this.onEvent('duel',this.duel);
+      return;
+    }
+    this.finish();
+  }
+  retreat(){
+    if(this.phase!=='duel'||this.duel.sealed)return;
+    Object.assign(this.player,{x:this.world.portal.x-98,y:544,vx:0,vy:0,lane:0,strafe:0,dashTimer:0,invulnerable:1.3});
+    this.setPhase('playing');
+  }
+  finish(){
+    if(this.world.practice){
+      if(this.phase!=='playing'||!this.world.shrines.every(s=>this.learned.has(s.lessonId)))return;
+    }else{
+      if(this.phase!=='duel'||!this.duel?.sealed)return;
+      this.score+=this.duel.score;
+    }
+    this.setPhase('win');
+    this.burst(this.player.x,this.player.y-20,140,['#7af5cf','#ffe49b','#9ac4ff','#ffffff']);
+    this.onEvent('win',this.snapshot());
+  }
   damage(reason = 'slime', fromX = this.player.x) {
     const p = this.player; if (p.invulnerable > 0 && reason !== 'fall') return;
     this.health--; this.foxfire = 0; this.combo = 0; this.comboTime = 0; this.boost = 0;

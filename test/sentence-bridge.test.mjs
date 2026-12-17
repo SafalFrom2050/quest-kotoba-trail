@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { defeatGuardian } from '../test-support/duel.mjs';
 import assert from 'node:assert/strict';
 import { GameEngine } from '../src/engine.mjs';
 import { examplePacket, makePracticeWorld, newPack } from '../src/packs.mjs';
@@ -111,6 +112,7 @@ test('the original jump works without the deck and does not award the stamp', ()
   engine.player.x = engine.world.portal.x;
   engine.player.y = 544; engine.player.vx = 0;
   run(engine, 1);
+  defeatGuardian(engine);
   assert.equal(engine.phase, 'win');
 });
 
