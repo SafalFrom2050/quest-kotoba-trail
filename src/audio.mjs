@@ -188,7 +188,19 @@ export class SoundEngine {
     const bus=this.fxBus,t=this.context.currentTime+.005;
     const f=n=>pitch(this.world,n);
     const bell=(n,delay,amp,pan=0)=>this.bell(bus,t+delay,f(n),amp,pan);
-    if(kind==='challenge'){
+    if(kind==='power'){
+      const line={wordwood:[2,4,5,7,10],workshop:[2,7,2,7],sky:[0,3,5,10,12],
+        frost:[10,5,8,3,12],coast:[7,5,4,7,9],festival:[-6,0,3,-4,5]}[combo];
+      if(combo==='festival'){
+        this.drum(bus,t,.85);this.drum(bus,t+.23,.64);
+        this.rush(bus,t,7900,108,.7,.61);
+      }else if(combo==='workshop'){
+        for(let n=0;n<5;n++)this.rush(bus,t+n*.104,3600,1230,.049,.38,n%2?.45:-.45);
+      }else if(combo==='coast'){
+        for(let n=0;n<8;n++)this.note(bus,t+n*.066,203+n*42,.154,.132,{to:431+n*94,pan:Math.sin(n)});
+      }else this.rush(bus,t,276,combo==='sky'?4900:2120,.81,.36);
+      line.forEach((n,i)=>bell(n,.097*i,.203,Math.sin(i*1.7)*.64));
+    } else if(kind==='challenge'){
       const call={
         wordwood:[1,0,3,5],workshop:[5,2,5,2,7],sky:[-2,0,3,7,10],
         frost:[9,7,4,5,2],coast:[0,-2,1,3,6],festival:[-4,1,0]

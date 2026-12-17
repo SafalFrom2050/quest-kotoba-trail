@@ -59,7 +59,7 @@ export function sign(parent,map,x,y,z,w) {
   return sprite;
 }
 
-function torii(m,x,z,s){
+export function torii(m,x,z,s){
   const put=(shape,c,dx,y,dz,w,h,d,rx=0,ry=0,rz=0)=>m.put(shape,c,x+dx*s,y*s,z+dz*s,w*s,h*s,d*s,rx,ry,rz);
   for(const side of [-1,1]){
     const X=side*3.66;

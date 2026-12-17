@@ -30,7 +30,7 @@ function bounce(p, spring, events) {
   p.jumps = 1; p.coyote = 0; events.push({ type: 'bounce' });
 }
 
-export function stepPlayer(p, input, platforms, dt) {
+export function stepPlayer(p, input, platforms, dt, gliding=false) {
   const events = [];
   dt = clamp(dt, 0, 1 / 30);
   if (dt === 0) return events;
@@ -57,6 +57,7 @@ export function stepPlayer(p, input, platforms, dt) {
     p.vx=approach(p.vx,direction*(p.runSpeed??PHYSICS.speed),grip*dt);
   }
   p.vy = Math.min(PHYSICS.maxFall, p.vy + PHYSICS.gravity * dt * (p.dashTimer > 0 ? .15 : 1));
+  if(gliding)p.vy=Math.min(p.vy,109);
   p.x += p.vx * dt;
   for (const platform of platforms) {
     if (platform.type !== 'ground' || !overlaps(p, platform)) continue;
@@ -70,6 +71,8 @@ export function stepPlayer(p, input, platforms, dt) {
     overlapsWidth(p, support) ? support.y - support.previousY : 0;
   const previousBottom = p.y + p.h;
   p.y += p.vy * dt + carryY;
+  // Repeated takeoffs in the grove should stay within the playable sky.
+  if(gliding&&p.y<116){p.y=116;p.vy=Math.max(0,p.vy);}
   const landing = findLanding(p, platforms, previousBottom, p.y + p.h);
   p.grounded = false; p.support = null;
   if (landing) {

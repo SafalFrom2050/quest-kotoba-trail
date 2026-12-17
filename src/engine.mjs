@@ -7,6 +7,8 @@ import { MILL_STAMP, createWaterwheel, advanceWaterwheel } from './waterwheel.mj
 import { SENTENCE_STAMP, createSentenceBridge, checkSentenceBridge } from './sentence-bridge.mjs';
 import { createTask, dig, sprout, updateTask, drawTask } from './trail-tasks.mjs';
 import { Duel } from './duel.mjs';
+import { Magic } from './powers.mjs';
+import { drawMagic } from './magic-classic.mjs';
 
 const rand = (min, max) => min + Math.random() * (max - min);
 const pixelFont = '"Yu Gothic", "Noto Sans JP", sans-serif';
@@ -21,12 +23,13 @@ export class GameEngine {
     this.particles = []; this.floaters = []; this.ghosts = []; this.shake = 0; this.hitStop = 0; this.flash = 0;
     this.animation = 'idle'; this.animationTime = 0; this.load('wordwood');
   }
-  load(id) {
+  load(id,owned,selected) {
     this.world = typeof id === 'object' && id ? id : getWorld(id) || getWorld('wordwood'); if (this.renderer) this.world = spatialRoute(this.world);
     this.player = createPlayer(this.world.spawn); this.player.y = 544;
     if (this.renderer) Object.assign(this.player, { lane:0, strafe:0, runSpeed:242 });
     this.task=createTask(this.world,Boolean(this.renderer));
     this.duel=null;
+    this.magic=new Magic(owned,selected,this.world.training);
     this.player.ice=this.world.id==='frost';
     if(this.player.ice)this.player.runSpeed=this.renderer?284:362;
     this.shake = this.flash = this.hitStop = 0;
@@ -37,7 +40,7 @@ export class GameEngine {
     this.checkpoint = { x: this.world.spawn.x, y: 544 }; this.camera = { x: 0, y: 0 }; this.particles = []; this.floaters = []; this.ghosts = [];
     this.animation = 'idle'; this.animationTime = 0; this.input.jumpPressed = false; this.input.dashPressed = false; this.onEvent('state', this.snapshot());
   }
-  start(id) { this.clearInput(); this.load(id); this.phase = 'playing'; this.onEvent('start', this.snapshot()); }
+  start(id,owned,selected) { this.clearInput(); this.load(id,owned,selected); this.phase = 'playing'; this.onEvent('start', this.snapshot()); }
   setPhase(phase) { this.phase = phase; this.clearInput(); }
   clearInput() { this.input.east = this.input.west = this.input.left = this.input.right = this.input.jumpPressed = this.input.dashPressed = false; }
   snapshot() { return { world: this.world.id, score: this.score, health: this.health, coins: this.collected.size, totalCoins: this.world.coins.length, shrines: this.learned.size, combo: this.combo, bestCombo: this.bestCombo, time: this.elapsed, boost: this.boost, foxfire: this.foxfire }; }
@@ -45,6 +48,7 @@ export class GameEngine {
     const platforms = this.world.platforms.filter(p => !p.gate || this.learned.has(p.gate));
     if (this.waterwheel?.repaired) platforms.push(this.waterwheel.lift, this.waterwheel.site.loft);
     if (this.sentenceBridge?.built) platforms.push(this.sentenceBridge.site.deck);
+    if(this.magic.active==='frost')platforms.push(this.magic.floor(this.player));
     return platforms;
   }
   lessonLookup(id) { return this.lookupLesson(id); }
@@ -127,7 +131,7 @@ export class GameEngine {
   learn(id) {
     const shrine = this.world.shrines.find(s => s.lessonId === id); if (!shrine) return;
     const fresh = !this.learned.has(id); this.learned.add(id); this.boost = 8;
-    if (fresh) { this.score += 250; this.checkpoint = { x: shrine.x - 45, y: 544 }; }
+    if (fresh) { this.magic.recharge(); this.score += 250; this.checkpoint = { x: shrine.x - 45, y: 544 }; }
     this.burst(shrine.x, shrine.y + 30, 65, [this.world.accent, '#ffe497', '#effffd']);
     this.float(shrine.x, shrine.y - 5, fresh ? '+250 · PATH OPEN' : 'MEMORY REFRESHED', '#b9ffdb', 1.8);
     this.flash = this.effects ? .1 : 0; this.shake = this.effects ? .15 : 0;
@@ -135,6 +139,9 @@ export class GameEngine {
   }
   win(){
     if(this.phase!=='playing'||!this.world.shrines.every(s=>this.learned.has(s.lessonId)))return;
+    if(this.world.training){
+      this.setPhase('training-finish');this.onEvent('training-finish');return;
+    }
     if(!this.world.practice){
       this.duel??=new Duel(this.world.id,{assist:!this.effects});
       this.setPhase('duel');
@@ -149,6 +156,7 @@ export class GameEngine {
     this.setPhase('playing');
   }
   finish(){
+    if(this.world.training)return;
     if(this.world.practice){
       if(this.phase!=='playing'||!this.world.shrines.every(s=>this.learned.has(s.lessonId)))return;
     }else{
@@ -160,6 +168,10 @@ export class GameEngine {
     this.onEvent('win',this.snapshot());
   }
   damage(reason = 'slime', fromX = this.player.x) {
+    if(this.magic.active==='coast'){
+      this.magic.rescue(this.player);return;
+    }
+    if(this.magic.active==='festival'&&reason!=='fall')return;
     const p = this.player; if (p.invulnerable > 0 && reason !== 'fall') return;
     this.health--; this.foxfire = 0; this.combo = 0; this.comboTime = 0; this.boost = 0;
     p.invulnerable = 1.5; p.vx = p.x < fromX ? -290 : 290; p.vy = -380; p.grounded = false; p.support = null;
@@ -180,16 +192,24 @@ export class GameEngine {
     for (const f of this.floaters) { f.life -= dt; f.y -= 35 * dt; } this.floaters = this.floaters.filter(f => f.life > 0);
     for (const ghost of this.ghosts) ghost.life -= dt; this.ghosts = this.ghosts.filter(g => g.life > 0);
     if (this.phase !== 'playing') return;
-    this.elapsed += dt; this.foxfire = Math.max(0, this.foxfire - dt); this.comboTime = Math.max(0, this.comboTime - dt); this.boost = Math.max(0, this.boost - dt);
+    this.magic.tick(this.player,dt);
+    const frozen=this.magic.active==='workshop';
+    this.elapsed += dt; this.foxfire = Math.max(0, this.foxfire - dt); this.comboTime = Math.max(0, this.comboTime - (frozen?0:dt)); this.boost = Math.max(0, this.boost - dt);
     if (!this.comboTime) this.combo = 0;
     if (this.hitStop > 0) { this.hitStop -= dt; return; }
     const p = this.player;
     advanceWaterwheel(this.waterwheel, dt, p.grounded && p.support === this.waterwheel?.lift);
-    const input=this.task?.dig>0?{}:this.input;
+    let input=this.task?.dig>0?{}:this.input;
+    if(this.magic.active==='festival'&&p.dashTimer>0&&this.magic.age<.51){
+      input={east:input.east,west:input.west};
+    }
     if (this.renderer) steer(p, input, dt);
     const surfaces = this.activePlatforms().filter(surface => inLane(p,surface));
-    const events = stepPlayer(p, input, surfaces, dt);
-    if (this.renderer) stopAtGate(p, this.world, this.learned); this.input.jumpPressed = this.input.dashPressed = false;
+    const fromX=p.x;
+    const events = stepPlayer(p, input, surfaces, dt,this.magic.active==='sky');
+    if(this.renderer)stopAtGate(p,this.world,this.learned);
+    else if(this.magic.active==='festival')stopAtGate(p,this.world,this.learned,fromX);
+    this.input.jumpPressed = this.input.dashPressed = false;
     p.x = clamp(p.x, 0, this.world.width - p.w);
     updateTask(this,events,dt);
     for (const event of events) {
@@ -204,7 +224,9 @@ export class GameEngine {
       const close = inLane(p,coin) && overlaps(p,{x:coin.x-12,y:coin.y-12,w:24,h:this.renderer?39:24});
       // Five consecutive sparks ignite a short-range magnet and clear slimes.
       const magnet = this.foxfire>0 && Math.hypot((coin.x-p.x-17)/DEPTH,(coin.y-p.y-18)/HEIGHT,coin.lane-p.lane)<2.65;
-      if (!close && !magnet) continue;
+      const pulled=this.magic.attracts(p,coin);
+      if (!close && !magnet&&!pulled) continue;
+      if(pulled&&!close&&this.effects)this.magic.pulls.push({...coin,life:.43});
       this.collected.add(coin.id); this.combo = this.comboTime > 0 ? this.combo + 1 : 1; this.comboTime = 2.2; this.bestCombo = Math.max(this.bestCombo, this.combo);
       if (this.renderer && this.combo===5) {
         this.foxfire=4;
@@ -214,10 +236,12 @@ export class GameEngine {
       this.burst(coin.x, coin.y, 12, ['#ffe6a0','#ffc85f','#e9ffc7']); this.float(coin.x, coin.y - 8, coin.glyph, '#795b30');
       this.onEvent('coin', { glyph: coin.glyph, points, ...this.snapshot() });
     }
+    if(this.magic.active==='festival')this.magic.strike(this);
     for (const e of this.enemies) {
-      if (!e.alive) continue; e.x += e.direction * 48 * dt;
+      if (!e.alive) continue;
+      if(!frozen)e.x += e.direction * 48 * dt;
       if (e.x >= e.max) { e.x = e.max; e.direction = -1; } if (e.x <= e.min) { e.x = e.min; e.direction = 1; }
-      if (this.renderer) e.lane = Math.sin(this.elapsed * 1.34 + e.min) * 2;
+      if (this.renderer&&!frozen) e.lane = Math.sin(this.magic.enemyTime * 1.34 + e.min) * 2;
       if (!inLane(p,e) || !overlaps(p,e)) continue;
       if (this.foxfire>0 || p.dashTimer > 0 || (p.vy > 60 && p.previousY + p.h <= e.y + 16)) { e.alive = false;
         if (!this.foxfire && !p.dashTimer) { p.vy=-465; p.jumps=1; } this.score += 100; this.burst(e.x + 19,e.y + 15,24,['#c6a5ff','#b2ffdb']); this.float(e.x,e.y - 12,'+100','#755e87'); this.hitStop = this.effects ? .04 : 0; this.onEvent('stomp', this.snapshot()); }
@@ -226,7 +250,7 @@ export class GameEngine {
     for (const h of this.world.hazards) if (inLane(p,h) && overlaps(p,h)) this.damage('hazard',h.x + h.w / 2);
     this.collectMillStamp();
     this.updateSentenceBridge();
-    if (this.learned.size === this.world.shrines.length && overlaps(p,this.world.portal)) this.win();
+    if (this.learned.size === this.world.shrines.length && overlaps(p,this.world.portal)) return this.win();
     const desired = clamp(p.x - this.view.w * (p.direction < 0 ? .53 : .34), 0, Math.max(0,this.world.width - this.view.w));
     this.camera.x += (desired - this.camera.x) * Math.min(1,dt * 7);
     this.camera.y += (clamp(p.y + 20 - this.view.h * .6,0,Math.max(0,780-this.view.h)) - this.camera.y) * Math.min(1,dt * 6);
@@ -263,6 +287,7 @@ export class GameEngine {
     this.drawPortal(ctx);
     for (const hazard of this.world.hazards) this.drawHazard(ctx,hazard);
     for (const enemy of this.enemies) if (enemy.alive && this.visible(enemy.x,40)) this.drawEnemy(ctx,enemy);
+    drawMagic(ctx,this);
     const p = this.player;
     ctx.fillStyle = '#4d624738'; ctx.beginPath(); ctx.ellipse(p.x+17, Math.min(603,p.y+p.h+2),24,5,0,0,Math.PI*2); ctx.fill();
     if (this.boost > 0) { ctx.save(); ctx.strokeStyle = '#a4ffdd'; ctx.globalAlpha = .13 + (this.effects ? this.pulse()*.16 : 0); ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(p.x+17,p.y+26,40,48,0,0,Math.PI*2); ctx.stroke(); ctx.restore(); }

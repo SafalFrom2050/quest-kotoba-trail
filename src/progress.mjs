@@ -25,6 +25,7 @@ export function normalizeProgress(value) {
   if(COATS.some(c=>c.id===value.preferences?.coat))result.preferences.coat=value.preferences.coat;
   if(Array.isArray(value.guardians))result.guardians=Object.keys(GUARDIANS).filter(id=>value.guardians.includes(id));
   if(result.guardians?.includes(value.preferences?.charm))result.preferences.charm=value.preferences.charm;
+  if(result.guardians?.includes(value.preferences?.power))result.preferences.power=value.preferences.power;
   return result;
 }
 export function recordAttempt(progress, attempt, now = new Date().toISOString()) {
@@ -52,12 +53,14 @@ export class ProgressStore {
     this.value.guardians??=[];
     if(this.value.guardians.includes(id))return;
     this.value.guardians.push(id);
+    this.value.preferences.power=id;
     this.setPreference('charm',id);
   }
   setPreference(key, value) {
     if (key === 'scarf' && Number.isSafeInteger(value)) this.value.preferences.scarf=value;
     else if(key==='charm'&&this.value.guardians?.includes(value))this.value.preferences.charm=value;
     else if(key==='charm'&&!value)delete this.value.preferences.charm;
+    else if(key==='power'&&this.value.guardians?.includes(value))this.value.preferences.power=value;
     else if(key==='coat'&&COATS.some(c=>c.id===value))this.value.preferences.coat=value;
     else if (key === 'language') {
       if (value === 'en' || value === 'ne') this.value.preferences.language = value;

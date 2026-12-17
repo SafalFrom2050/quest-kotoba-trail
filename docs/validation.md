@@ -1,5 +1,26 @@
 # Validation notes
 
+## Guardian magic · 2026-12-17
+
+- `npm run check` and all 119 Node tests passed. The 11 spell tests cover
+  existing saves, reward selection, pausing and recharge, each ability on a
+  different trail, classic movement past a shrine, and the practice course.
+- `npm run smoke` cleared all six campaign guardians by keyboard in Chrome.
+  It checked the reward displayed on each victory screen, the power carried
+  into each subsequent world, and a saved combination of Shiro’s charm and
+  Akane’s power after a reload.
+- `npm run check:powers` cast all six spells in [Spirit Grove](screenshots/spirit-grove.jpg)
+  using Chrome touch emulation at 390 × 844. The test switched powers from
+  the field guide, returned to the title and verified that the QA save had
+  not changed. A separate browser profile loaded a save with prior wins and
+  no power preference. The test checked the locked cards, cooldown and
+  keyboard shortcuts. A classic run crossed all six islands on ice with
+  reduced motion enabled and returned to [the power selector](screenshots/powers.jpg).
+- `npm run build` created the single-file game. `npm run check:offline`
+  exercised Crane Wings and Ice Bridge in addition to the campaign, duel
+  and classic checks, with the Chrome context offline.
+- Mobile input was emulated in Chrome. No physical phone was used.
+
 ## Guardian battles · 2026-12-17
 
 - The syntax check and all 108 Node tests passed. Each guardian uses its

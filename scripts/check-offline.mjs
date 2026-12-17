@@ -91,6 +91,15 @@ try {
   await page.keyboard.press('Escape');
   await page.click('#duel-exit');
   await page.waitForSelector('#trail-dialog[open]');
+  await page.click('#magic-mode');
+  await page.click('#spell-list [data-power=sky]');
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>document.querySelector('#shrines-count').textContent==='1 / 6 powers');
+  await page.keyboard.press('q');
+  await page.click('#spell-list [data-power=frost]');
+  await page.waitForSelector('#cast-power[aria-disabled=false]');
+  await page.click('#cast-power');
+  await page.waitForFunction(()=>document.querySelector('#shrines-count').textContent==='2 / 6 powers');
   await page.goto(location.href+'?classic=1&qa=1');
   await page.click('#trails-button');
   await page.click('#boss-mode');
@@ -107,7 +116,7 @@ try {
   await page.click('#start-button');
   await page.waitForSelector('#game-canvas:visible');
   assert.deepEqual(errors,[]);
-  console.log('Offline file passed shrines, lanterns, gates, wardrobe, three new trails, crane duel and classic fallback with zero external requests.');
+  console.log('Offline file passed shrines, lanterns, gates, wardrobe, three new trails, crane duel, two spells and classic fallback with zero external requests.');
 } finally {
   await browser.close();
 }

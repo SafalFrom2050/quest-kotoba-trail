@@ -1,0 +1,117 @@
+.route:not(.grove) b:nth-of-type(n+4){display:none}
+.route.grove{display:flex;justify-content:space-around}
+.route.grove b:nth-of-type(n){position:relative;left:auto}
+
+/* The medallion stays on the edge of the path, clear of the touch stick. */
+#spell-dock{
+  position:absolute;right:max(var(--edge),env(safe-area-inset-right));bottom:max(4vh,env(safe-area-inset-bottom));
+  display:flex;align-items:center;z-index:3;gap:8px;--charge:360deg;
+  color:#fff7de;text-shadow:0 2px 4px #061327;
+}
+#spell-dock button{
+  display:flex;align-items:center;justify-content:center;gap:11px;min-height:60px;
+  background:linear-gradient(120deg,var(--depth),#0d2137ed 65%);border:2px solid #f9d58b;
+  box-shadow:0 4px 0 #1a122777,0 6px 24px #09173563;border-radius:40px;
+  font-weight:900;touch-action:manipulation;transition:filter .2s;
+}
+#spell-dock button:hover{filter:brightness(1.17)}
+#cast-power{padding:5px 13px 5px 5px}
+.spell-orb{
+  position:relative;width:53px;height:53px;border-radius:50%;display:grid;place-items:center;
+  font:900 27px "Yu Gothic",serif;isolation:isolate;color:#fffbe4;
+  background:conic-gradient(var(--shine) var(--charge),#102235 var(--charge));
+}
+.spell-orb::after{content:"";position:absolute;inset:4px;border-radius:50%;background:radial-gradient(at 35% 20%,var(--depth) 25%,#071e32);z-index:-1}
+#spell-dock[data-ready=true] .spell-orb{box-shadow:0 0 19px color-mix(in srgb,var(--shine) 50%,transparent)}
+.cast-label{text-align:left;display:grid;line-height:1.22;min-width:104px}
+.cast-label strong{font-size:16px;font-weight:1000}
+.cast-label span{font-size:12px;color:var(--shine);letter-spacing:.04em}
+#spell-dock kbd{font:900 13px Nunito,sans-serif;padding:3px 7px;background:#fff2ce25;border-radius:6px}
+#spell-dock #swap-power{background:#102841eb;flex-direction:column;gap:1px;width:56px;min-height:56px}
+#swap-power svg{width:22px;height:22px}
+#spell-dock #swap-power kbd{font-size:11px;padding:0 5px}
+#spell-guide{font-weight:1000;font-size:13px;color:#fff6d6;border-radius:10px;padding:7px 13px;background:linear-gradient(105deg,#315964,#163548)}
+#win-power{display:flex;align-items:center;gap:14px;padding:10px 15px;margin:14px auto 0;text-align:left;background:linear-gradient(130deg,#153653,#174e50);border-radius:15px;color:#fff8e8;font-size:14px}
+#win-power b{font:900 32px "Yu Gothic",serif;color:#ffe4a1}
+#win-power strong{display:block;color:#ffe4a1;font-weight:1000;font-size:16px}
+#trail-dialog h2{padding-right:337px}
+#magic-dialog{
+  width:min(984px,94vw);color:#fff7e2;text-align:left;border:2px solid #f4ce85;
+  background:radial-gradient(ellipse at 30% -25%,#236671,#132941 55%,#111d36);
+  box-shadow:0 12px 62px #06102685,inset 0 0 0 5px #fff3bf0c;
+  padding:clamp(20px,3.2vw,34px);max-height:94dvh;overflow:auto;border-radius:28px;
+}
+#magic-dialog .dialog-close{background:#fff2d319;color:var(--paper)}
+#magic-dialog .eyebrow{color:#ffd57c}
+#magic-dialog h2{font-size:clamp(28px,3vw,42px);color:#fff7df;margin:3px 0}
+#magic-desc,#magic-note{font-size:15px;line-height:1.33;color:#c9e5e5;max-width:95%}
+#magic-note{text-align:center;margin:16px auto 0;font-size:13px;color:#ffdf9c}
+#spell-list{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:19px}
+#spell-list button{
+  position:relative;display:flex;flex-direction:column;text-align:left;overflow:hidden;
+  color:var(--paper);border-radius:18px;border:1px solid #ebf4ff49;
+  background:linear-gradient(138deg,var(--depth) -45%,#0b1b30 90%);box-shadow:0 4px 10px #040d2a54;
+  transition:transform .17s,border-color .17s;
+}
+#spell-list button:enabled:hover{transform:translateY(-3px);border-color:var(--shine)}
+#spell-list [aria-pressed=true]{border-color:var(--shine);box-shadow:0 0 0 2px var(--shine),0 0 18px #39eac43d}
+#spell-list button:disabled{opacity:.76}
+#spell-list button:disabled .spell-photo{filter:saturate(.48)}
+.spell-photo{
+  display:block;position:relative;width:100%;height:clamp(64px,11.6vh,120px);
+  background:linear-gradient(transparent 36%,#0b16393d 79%,#0a162b8a),var(--portrait) center 49%/cover;
+}
+.spell-photo b{position:absolute;top:10px;left:10px;border-radius:8px;padding:2px 8px;font-size:13px;background:#0b1d32d9;border:1px solid #fff2c486}
+.spell-kanji{display:grid;place-items:center;position:absolute;bottom:-15px;right:14px;width:53px;aspect-ratio:1;border-radius:50%;border:2px solid var(--shine);background:linear-gradient(124deg,var(--depth),#0a182e);box-shadow:0 4px 11px #010c1e81;color:#fffbe7;font:900 30px "Yu Gothic",serif}
+.spell-copy{display:grid;padding:13px 15px 8px;gap:3px;font-size:14px;line-height:1.29;color:#d9edef}
+.spell-copy small{color:var(--shine);font-weight:900;font-size:12px}
+.spell-copy strong{font:700 23px/1.21 var(--display);color:var(--paper)}
+.spell-foot{margin:auto 14px 11px;align-self:stretch;display:flex;justify-content:space-between;gap:5px;font-weight:1000;font-size:13px;color:var(--shine)}
+.spell-foot span{color:#b7d3de}
+@media(max-width:850px){
+  #trail-dialog h2{padding-right:0}
+  #trail-modes{position:static;width:max-content;margin:9px 0;max-width:100%}
+  #trail-modes button{padding:6px 11px;font-size:13px}
+  #spell-list{gap:9px}
+  .spell-copy{padding:13px 10px 9px;font-size:13px}
+  .spell-copy strong{font-size:20px}
+  .spell-kanji{width:44px;font-size:25px;right:9px;bottom:-8px}
+}
+@media(max-width:1090px){
+  body.playing .stage:has(#spell-dock:not([hidden])) #status-line{display:none}
+}
+@media(max-width:700px){
+  #magic-dialog{padding:19px 13px;border-radius:21px}
+  #spell-list{grid-template-columns:repeat(2,1fr);margin-top:13px}
+  #magic-dialog h2{font-size:26px}
+  #magic-desc,#magic-note{font-size:13px}
+  .spell-photo{height:clamp(53px,9vh,86px)}
+  .spell-photo b{display:none}
+  .spell-kanji{width:36px;font-size:20px;right:6px;bottom:-6px}
+  .spell-copy{font-size:12px;gap:4px;line-height:1.27;padding-top:9px}
+  .spell-copy small{font-size:10px}
+  .spell-copy strong{font-size:18px}
+  .spell-foot{margin:0 9px 9px;margin-top:auto;font-size:12px}
+  #trail-modes button{padding:6px 8px;font-size:12px}
+}
+@media(max-width:355px){
+  #trail-modes button{padding:6px 7px;font-size:11px}
+  .spell-copy{padding:9px 7px}
+  .spell-copy strong{font-size:16px}
+  .spell-kanji{width:31px;font-size:18px}
+}
+@media(pointer:coarse),(max-width:900px),(max-height:550px){
+  #spell-dock{flex-direction:column-reverse;gap:6px;right:max(13px,env(safe-area-inset-right));bottom:27%}
+  #spell-dock #cast-power{flex-direction:column;padding:3px;gap:3px;border-radius:32px 32px 16px 16px;width:67px}
+  #spell-dock kbd,#cast-power strong{display:none}
+  .cast-label{min-width:0;text-align:center;padding-bottom:3px}
+  .cast-label span{letter-spacing:0;font-size:10px}
+  #spell-dock #swap-power{width:41px;min-height:39px}
+}
+@media(max-height:550px) and (orientation:landscape){
+  #spell-dock{bottom:34%;right:12px;flex-direction:row-reverse}
+  #spell-dock #cast-power{width:52px;border-radius:28px 28px 10px 10px;min-height:44px}
+  .spell-orb{width:41px;height:41px;font-size:20px}
+  .cast-label{padding:0}
+  .cast-label span{font-size:9px}
+}

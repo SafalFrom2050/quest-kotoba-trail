@@ -11,6 +11,7 @@
     "vendor": "node scripts/vendor.mjs",
     "smoke": "node scripts/browser-check.mjs",
     "check:duels": "node scripts/check-duels.mjs",
+    "check:powers": "node scripts/check-powers.mjs",
     "render:duels": "node scripts/render-duels.mjs",
     "build": "node scripts/standalone.mjs",
     "check:offline": "node scripts/check-offline.mjs"

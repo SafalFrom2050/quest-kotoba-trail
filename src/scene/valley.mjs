@@ -2,6 +2,7 @@ import { centre, DEPTH } from '../traverse.mjs';
 import { group } from './models.mjs';
 
 export const THEMES = {
+  grove:{haze:'#4c488a',sun:'#cbdfff',sky:'#aaaaff',shadow:'#7773b1',sea:'#193162',grass:'#23616e',blade:'#152e51',tip:'#67ffc1',petal:'#ffe39c',leaf:['#704fa4','#ab60b9','#2f3978','#da78da'],evening:.6},
   frost:{climate:'frost',haze:'#779ac8',sun:'#cdeaff',sky:'#c2e3ff',shadow:'#8784be',sea:'#245aaa',grass:'#d5f7ff',blade:'#9fe1fc',tip:'#fff9ec',petal:'#ffffff',leaf:['#d6faff','#97ebfe','#8db5ff','#596ed0'],evening:.45},
   coast:{climate:'coast',haze:'#aceaf7',sun:'#fff1cc',sky:'#e8feff',shadow:'#a4bed8',sea:'#008fac',grass:'#ffdc9a',blade:'#d99955',tip:'#fff4ba',petal:'#fffecd',leaf:['#aeef64','#5ec77e','#209577','#307d61'],evening:0},
   festival:{climate:'festival',haze:'#62528e',sun:'#ffaf80',sky:'#bdb4ff',shadow:'#75599c',sea:'#341d59',grass:'#58507d',blade:'#382e55',tip:'#ffab7e',petal:'#ffc06c',leaf:['#ff8c75','#f04164','#9d3575','#6c2866'],evening:1},

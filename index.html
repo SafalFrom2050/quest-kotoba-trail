@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="lanterns.css">
   <link rel="stylesheet" href="trails.css">
   <link rel="stylesheet" href="duel.css">
+  <link rel="stylesheet" href="magic.css">
 </head>
 <body class="is-title">
   <svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -78,7 +79,7 @@
       <div class="hud-world"><img src="assets/fox.svg" width="48" height="48" alt=""><div><span class="tiny-label" id="hud-kicker">TRAIL 01</span><strong id="hud-world"></strong><span id="hearts"></span></div></div>
       <span class="sentence-tile-count" id="sentence-tile-count" hidden></span>
       <div class="progress"><div><svg aria-hidden="true"><use href="#gate"/></svg><span id="shrines-count"></span></div>
-        <div class="route"><i id="distance"></i><b></b><b></b><b></b></div></div>
+        <div class="route"><i id="distance"></i><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
       <div class="hud-score"><strong id="score"></strong><span><svg aria-hidden="true"><use href="#spark"/></svg><span id="coins-count"></span> <b id="combo"></b></span></div>
       <div class="boost-indicator" id="boost-indicator" hidden>2× SPARKS</div>
     </div>
@@ -86,6 +87,16 @@
     <div class="toast" id="toast" role="status" hidden></div>
     <button id="interact-button" class="interact-prompt" hidden><kbd>E</kbd><span>Open lesson shrine</span></button>
     <div id="status-line"></div>
+    <div id="spell-dock" hidden>
+      <button id="cast-power" aria-keyshortcuts="R">
+        <span class="spell-orb" lang="ja"></span>
+        <span class="cast-label"><strong></strong><span></span></span>
+        <kbd>R</kbd>
+      </button>
+      <button id="swap-power" aria-label="Choose a power" aria-keyshortcuts="Q" title="Choose a power · Q">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-4-4M20 16H4l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><kbd>Q</kbd>
+      </button>
+    </div>
     <div class="touch-controls" id="touch-controls" aria-label="Touch controls">
       <div id="stick" aria-label="Drag to move"><i></i></div>
       <button data-control="dash" aria-label="Dash"><svg><use href="#dash"/></svg></button>
@@ -131,7 +142,7 @@
       <button class="quiet-button" id="pause-settings">Settings &amp; controls</button><button class="quiet-button" id="restart-button">Restart trail</button><button class="quiet-button" id="pause-home-button">Return to title</button></div>
     </section>
     <section class="overlay" id="win-screen" hidden aria-labelledby="win-heading">
-      <div class="compact-card win-card"><svg class="win-star"><use href="#gate"/></svg><span class="eyebrow" id="win-kicker"></span><h2 id="win-heading"></h2><p id="win-message"></p><div id="win-stats"></div><button class="primary-button" id="next-button">Next trail →</button><button class="quiet-button" id="win-guide-button">See what you learned</button><button class="quiet-button" id="win-home-button">Return to title</button></div>
+      <div class="compact-card win-card"><svg class="win-star"><use href="#gate"/></svg><span class="eyebrow" id="win-kicker"></span><h2 id="win-heading"></h2><p id="win-message"></p><div id="win-power" hidden></div><div id="win-stats"></div><button class="primary-button" id="next-button">Next trail →</button><button class="quiet-button" id="win-guide-button">See what you learned</button><button class="quiet-button" id="win-home-button">Return to title</button></div>
     </section>
   </main>
 
@@ -144,9 +155,17 @@
   <dialog id="trail-dialog" aria-labelledby="trails-title" class="small-dialog">
     <button class="dialog-close" data-dismiss aria-label="Close trail selection">×</button>
     <span class="eyebrow">THE FOX COURIER</span><h2 id="trails-title">Choose a trail</h2>
-    <div id="trail-modes"><button id="campaign-mode" aria-pressed="true">Trails</button><button id="boss-mode" aria-pressed="false">Boss practice</button></div>
+    <div id="trail-modes"><button id="campaign-mode" aria-pressed="true">Trails</button><button id="boss-mode" aria-pressed="false">Boss practice</button><button id="magic-mode">✦ Magic</button></div>
     <p id="trail-description">Restore three shrines, then face the guardian at the final gate.</p>
     <div id="trail-picker"></div>
+  </dialog>
+  <dialog id="magic-dialog" class="small-dialog" aria-labelledby="magic-title">
+    <button class="dialog-close" id="close-magic" aria-label="Close magic">×</button>
+    <span id="magic-kicker" class="eyebrow"></span>
+    <h2 id="magic-title">Guardian magic</h2>
+    <p id="magic-desc"></p>
+    <div id="spell-list"></div>
+    <footer id="magic-note"></footer>
   </dialog>
   <dialog id="settings-dialog" aria-labelledby="settings-title" class="small-dialog">
     <button class="dialog-close" data-dismiss aria-label="Close settings">×</button>
@@ -173,6 +192,7 @@
     </dl>
     <p>Chain five sparks in 3D to ignite Foxfire. For four seconds, nearby sparks fly to you and you can run through slimes.</p><p>On touchscreens, drag the stick to move. Tap the arrow to jump, the lightning bolt to dash, or a shrine prompt to learn.</p>
     <p>At the last gate, break the guardian’s three seals. Tap a target or press 1–3, then tap the action button or press Space. Pet Quest for a clue. Try any fight in Trail Select → Boss practice.</p>
+    <p>Defeat a guardian on a trail to learn its power. Press Q to switch and R to cast, or tap the arrows and the glowing kanji. Restoring a new shrine recharges magic. Try every spell in Trail Select → Magic.</p>
   </dialog>
 
   <dialog id="lesson-dialog" class="lesson-dialog" aria-labelledby="lesson-kind lesson-title">
@@ -390,7 +410,7 @@
       <div class="scarf-details"><strong id="scarf-name"></strong><p id="scarf-goal"></p></div>
       <div id="scarf-colors"></div>
     </section>
-    <section id="trophy-book" aria-label="Guardian rewards"><strong id="trophy-name"></strong><div id="trophy-list"></div></section>
+    <section id="trophy-book" aria-label="Guardian rewards"><strong id="trophy-name"></strong><div id="trophy-list"></div><button id="spell-guide">✦ Powers</button></section>
     <div class="guide-filters" id="guide-filters"><button data-filter="all" class="active">Everything</button><button data-filter="kanji">Kanji</button><button data-filter="grammar">Grammar</button><button data-filter="discovered">Discovered</button></div><div class="guide-grid" id="guide-grid"></div><div class="guide-footer"><span>After-lesson practice is recorded as supported practice.</span><button class="outline-button" id="export-button">Export practice log ↓</button></div>
   </dialog>
   <dialog id="library-dialog" class="library-dialog" aria-labelledby="library-heading"></dialog>

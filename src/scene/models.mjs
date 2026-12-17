@@ -38,14 +38,18 @@ export class Models {
     for(const mat of [this.solid,this.bright])mat.onBeforeCompile=shader=>{
       shader.vertexShader='varying vec3 nearEdge;\n'+shader.vertexShader.replace('#include <project_vertex>',`
         #include <project_vertex>
-        nearEdge=vec3(-mvPosition.z,mvPosition.y,abs(mvPosition.x));
+        nearEdge=vec3(-mvPosition.z,mvPosition.y,mvPosition.x);
       `);
       shader.fragmentShader='varying vec3 nearEdge;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
         #include <clipping_planes_fragment>
-        if(nearEdge.x<5.6 && nearEdge.y> -2.3 && nearEdge.z<2.1){
+        // Keep signed X through interpolation across wide crossbeams.
+        if(nearEdge.x<6.3 && nearEdge.y> -2.3 && abs(nearEdge.z)<2.1){
           float stipple=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));
-          float radius=length(vec2(nearEdge.z,nearEdge.y+.87))/max(.1,nearEdge.x);
-          if(max(smoothstep(4.1,5.6,nearEdge.x),smoothstep(.22,.31,radius))<stipple)discard;
+          // Center the clear area in projected space. A fixed offset in
+          // metres drifts below the flying fox as the beam nears the camera.
+          vec2 sight=nearEdge.zy/max(.1,nearEdge.x);
+          float radius=length(vec2(sight.x,.81*sight.y+.047));
+          if(max(smoothstep(4.75,6.3,nearEdge.x),smoothstep(.28,.416,radius))<stipple)discard;
         }
       `);
     };

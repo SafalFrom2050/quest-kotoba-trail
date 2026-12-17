@@ -31,7 +31,7 @@ export function spatialRoute(template) {
     enemy.radius = .77;
   });
   world.hazards.forEach((hazard,i) => {
-    hazard.lane = [0,-1.8,1.6][i];
+    hazard.lane = [0,-1.8,1.6][i%3];
     hazard.radius = 1.36;
   });
   if (world.waterwheel) {
@@ -59,8 +59,8 @@ export function steer(p, input, dt) {
   if (Math.abs(p.lane) === EDGE) p.strafe = 0;
 }
 
-export function stopAtGate(p, world, learned) {
-  const gate = world.shrines.find(g => !learned.has(g.lessonId));
+export function stopAtGate(p, world, learned, fromX=-Infinity) {
+  const gate = world.shrines.find(g => !learned.has(g.lessonId)&&g.x>fromX+p.w/2);
   if (gate && p.x + p.w/2 > gate.x - 55) {
     p.x = gate.x - 55 - p.w/2;
     p.vx = 0;

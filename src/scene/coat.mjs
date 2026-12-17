@@ -98,12 +98,15 @@ export function plumeMaterial(sway){
       transformed.y+=bend*(wave.y+.095*sin(wave.z*3.+along*6.));
       transformed.z+=bend*wave.z;
     `);
-    coatLight(shader);
+    coatLight(shader,material);
   };
   return material;
 }
 
-function coatLight(shader){
+function coatLight(shader,material){
+  const aura=material.userData.aura??=new T.Color(0);
+  shader.uniforms.foxAura={value:aura};
+  shader.fragmentShader='uniform vec3 foxAura;\n'+shader.fragmentShader;
   // Front and back of each lock share the same outward strand normal.
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',`
     #include <normal_fragment_begin>
@@ -112,14 +115,15 @@ function coatLight(shader){
     float edge=pow(1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.),2.);
     vec3 light=outgoingLight;
     // Soft skylight in the shadows. Roll highlights off before adding the rim.
-    outgoingLight = mix(light, 1.-.36*exp(-max(light-.64,0.)*2.9),smoothstep(.56,.85,light));
-    outgoingLight += vec3(.11,.10,.12)*diffuseColor.rgb + edge*vec3(.27,.19,.14);
+    outgoingLight = mix(light, .86-.32*exp(-max(light-.54,0.)*2.55),smoothstep(.48,.74,light));
+    outgoingLight += vec3(.104,.093,.116)*diffuseColor.rgb + edge*vec3(.23,.16,.125);
+    outgoingLight += foxAura*(.018+.69*edge)*(1.-.54*outgoingLight);
     #include <opaque_fragment>
   `);
 }
 
 export function furMaterial(color) {
   const mat=new T.MeshLambertMaterial({color:color??0xffffff,side:T.DoubleSide,vertexColors:!color});
-  mat.onBeforeCompile=coatLight;
+  mat.onBeforeCompile=shader=>coatLight(shader,mat);
   return mat;
 }

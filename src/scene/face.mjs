@@ -22,6 +22,7 @@ export function face(body,{oval,locks,line}){
   oval(jaw,'ivory',0,-.034,-.088,.304,.145,.329,-.06);
   oval(jaw,ink,0,.003,-.09,.29,.10,.307,.024);
   const tongue=oval(jaw,'#ff7280',0,-.008,-.212,.14,.069,.17,-.21);
+  const lick=oval(head,'#ff7c8c',0,-.187,-.686,.102,.121,.041,.21);
   locks(head,[
     [0,-.103,-.706,.054,.027],[0,-.118,-.671,.123,.073],
     [0,-.121,-.615,.168,.103],[0,-.129,-.53,.206,.134],
@@ -93,10 +94,16 @@ export function face(body,{oval,locks,line}){
   return {head,animate(t,run,dash,joy,puzzled,sniff,target,enabled,perch,air,interest,landing,magic,brace,recoil,shake){
     const cycle=t%5.73, blink=enabled?Math.max(0,1-Math.min(Math.abs(cycle-2.35),Math.abs(cycle-5.25))*8):0;
     const smile=Math.max(blink,joy*joy,perch*.41,landing*.45,recoil,shake*1.18);
+    // A quick nose lick after a sniff. Both ears turn independently to
+    // listen between bounds, then fold along the neck on the dive.
+    const wet=enabled?Math.max(0,1-Math.abs(t%6.75-3.72)*4.7)*(1-run)*(1-air):0;
+    lick.visible=wet>.06;
+    lick.position.set(.038*Math.sin(t*15),-.211+.117*wet,-.686-.059*wet);
+    lick.scale.y=.144*wet;
     const pant=enabled?(run+joy)*Math.sin(14*t):0;
     nose.position.y=-.081+sniff*.009*Math.sin(t*24);
     jaw.rotation.x=-.007-run*.17-joy*.203-(enabled?.03*Math.sin(5*t):0)-.041*pant;
-    jaw.rotation.x-=magic*.367;
+    jaw.rotation.x-=magic*.367+wet*.116;
     tongue.visible=run+joy+magic>.28;
     tongue.position.z=-.212-.055*(run+joy);
     tongue.rotation.x=-.21+.19*pant;
@@ -114,7 +121,8 @@ export function face(body,{oval,locks,line}){
       const twitch=enabled?Math.pow(Math.max(0,Math.sin(t*2.3+s*2)),18)*Math.sin(t*24):0;
       ear.rotation.x=.075+dash*.91+run*(.36+.096*Math.cos(15*t))+twitch*.38+.32*puzzled+.292*air+.32*landing;
       ear.rotation.z=-s*(.325+.14*sniff+.26*puzzled+.11*joy+.18*perch+.15*twitch+.17*landing-.094*interest);
-      ear.rotation.y=-s*(.24+.12*target+.26*twitch)+.24*interest*target;
+      const listen=enabled?Math.pow(Math.max(0,Math.cos(t*1.88+s*.96)),6)*(1-air):0;
+      ear.rotation.y=-s*(.24+.12*target+.26*twitch+.473*listen)+.24*interest*target;
       ear.rotation.x+=brace*.63+recoil*.74-.18*magic+shake*Math.sin(t*26-s*.56)*.49;
     }
   }};

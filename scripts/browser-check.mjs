@@ -59,6 +59,7 @@ try {
   let fired=false;
   for(const [index,world] of ['wordwood','workshop','sky','frost','coast','festival'].entries()){
     await page.waitForFunction(id=>game.engine.world.id===id&&game.phase==='playing',world);
+    if(index>0)assert.equal(await page.evaluate(()=>game.engine.magic.selected),['wordwood','workshop','sky','frost','coast'][index-1]);
     await page.waitForTimeout(2820);
     await shot(world);
     console.log(world,await page.evaluate(()=>({...game.engine.renderer.gpu.info.render,beats:game.audio.scheduledBeats})));
@@ -211,6 +212,8 @@ try {
     }
     await page.waitForSelector('#win-screen');
     assert.equal(await page.evaluate(()=>game.store.value.preferences.charm),world);
+    assert.equal(await page.evaluate(()=>game.store.value.preferences.power),world);
+    assert.ok(await page.locator('#win-power').isVisible());
     fired ||= await page.evaluate(()=>window.rush);
     console.log(world+' cleared',await page.evaluate(()=>game.engine.snapshot()));
     const missed=await page.evaluate(()=>game.engine.task?.markers.filter(m=>!m.done).map(m=>m.x)||[]);
@@ -225,6 +228,10 @@ try {
   assert.equal(await page.locator('#stamp-book .collected').count(),4);
   assert.equal(await page.evaluate(()=>game.store.value.guardians.length),6);
   await page.locator('#trophy-list [data-charm="frost"]').click();
+  assert.equal(await page.evaluate(()=>game.engine.renderer.charm),'frost');
+  await click('spell-guide');
+  await page.locator('#spell-list [data-power=sky]').click();
+  assert.equal(await page.evaluate(()=>game.store.value.preferences.power),'sky');
   assert.equal(await page.evaluate(()=>game.engine.renderer.charm),'frost');
   await page.locator('[data-stamp=frost]').click();
   assert.equal(await page.locator('.guide-entry').count(),3);
@@ -256,6 +263,7 @@ try {
   assert.equal(await page.evaluate(async()=>(await import('./src/main.mjs')).app.engine.renderer.scarf.name),'Jade');
   assert.equal(await page.evaluate(async()=>(await import('./src/main.mjs')).app.engine.renderer.coat),'ember');
   assert.equal(await page.evaluate(async()=>(await import('./src/main.mjs')).app.engine.renderer.charm),'frost');
+  assert.equal(await page.evaluate(async()=>(await import('./src/main.mjs')).app.store.value.preferences.power),'sky');
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('quest-kotoba-trail.qa.v1')).discovered.length),18);
   assert.equal(await page.evaluate(()=>localStorage.getItem('quest-kotoba-trail.v1')),null);
   await page.close();

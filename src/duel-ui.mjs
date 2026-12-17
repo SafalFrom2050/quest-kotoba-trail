@@ -1,5 +1,6 @@
 import { Duel } from './duel.mjs';
 import { GUARDIANS } from './guardians.mjs';
+import { SPELLS } from './powers.mjs';
 
 const $=id=>document.getElementById(id);
 const focus=el=>el.focus({preventScroll:true});
@@ -182,7 +183,7 @@ export class Battle {
     $('duel-timing').hidden=!r.timed||result||r.assist;
     const action=state==='counter'?'Watch out!':state==='cast'?'Foxfire!':r.feedback;
     const rule=$('duel-rule');
-    rule.textContent=result?(r.sealed&&this.practice?'Win on the trail to keep this charm.':''):action||(
+    rule.textContent=result?(r.sealed?(this.practice?'Win on the trail to learn ':'Power learned · ')+SPELLS[r.id].name:''):action||(
       r.hinted?c.hint:r.assist&&r.timed?'Timing assist · Choose your answer and press '+boss.action+
       (r.id==='festival'?' '+r.required+'×':''):boss.rule);
     rule.dataset.hint=String(r.hinted);

@@ -11,6 +11,8 @@ import { GateStage } from './crossing.mjs';
 import { LanternStage } from './lanterns.mjs';
 import { makeFox } from './fox.mjs';
 import { Arena } from './arena.mjs';
+import { trailsMagic, groveGates } from './spells.mjs';
+import { SPELLS } from '../powers.mjs';
 
 function effects(model,map) {
   // One reusable buffer for jump dust, spiral sparks and dash echoes.
@@ -88,7 +90,7 @@ function effects(model,map) {
 // time, so opening a lesson pauses the footprints along with the run.
 function footfalls(model,map,actor,climate){
   const frost=climate==='frost';
-  if(!frost&&climate!=='coast')return ()=>{};
+  const natural=frost||climate==='coast';
   const canvas=document.createElement('canvas');
   canvas.width=canvas.height=96;
   const ink=canvas.getContext('2d');
@@ -121,19 +123,26 @@ function footfalls(model,map,actor,climate){
       cloud.position.set(.065*Math.sin(i+age*4),-.1+age*age*.45,-.8-.44*age);
     });
     const p=engine.player,pos=actor.fox.position;
-    if(engine.effects&&p.grounded&&p.support?.type==='ground'&&
+    const power=SPELLS[engine.magic.active];
+    const ice=p.support?.id==='magic-ice';
+    if(engine.effects&&(power||natural)&&p.grounded&&(p.support?.type==='ground'||ice)&&
        (!last||last.distanceTo(pos)>.69)&&Math.hypot(p.vx,p.strafe*DEPTH)>48){
       const step=prints[cursor++%prints.length],yaw=actor.fox.rotation.y;
       const side=cursor%2?.156:-.156;
-      step.position.set(pos.x+Math.cos(yaw)*side,.018,pos.z-Math.sin(yaw)*side);
+      step.position.set(pos.x+Math.cos(yaw)*side,pos.y+.022,pos.z-Math.sin(yaw)*side);
       step.rotation.set(-Math.PI/2,yaw,0,'YXZ');
+      step.material.color.set(power?.color??(frost?'#174965':'#863a1a'));
+      step.scale.setScalar(power?1.63:1);
+      step.userData.magic=!!power;
+      step.userData.ice=ice;
       step.userData.born=t;
       last=pos.clone();
     }
     for(const step of prints){
       const age=t-step.userData.born;
-      step.visible=engine.effects&&age>=0&&age<2.8;
-      if(step.visible)step.material.opacity=.5*(1-age/2.8);
+      const lifetime=step.userData.magic?1.24:2.8;
+      step.visible=engine.effects&&age>=0&&age<lifetime&&(!step.userData.ice||engine.magic.active==='frost');
+      if(step.visible)step.material.opacity=(step.userData.magic?.98:.5)*(1-age/lifetime);
     }
   };
 }
@@ -155,9 +164,10 @@ export class TrailRenderer {
     if(this.scene)disposeScene(this.scene);
     const scene=this.scene=new T.Scene(), model=new Models(scene);
     this.world=engine.world;
-    const theme=THEMES[this.world.id],rand=randomStream(2817+this.world.coins.length);
-    const fill=new T.HemisphereLight(theme.sky,theme.shadow,1.92);
-    const sun=this.sun=new T.DirectionalLight(theme.sun,2.23);
+    const grove=this.world.training;
+    const theme=grove?THEMES.grove:THEMES[this.world.id],rand=randomStream(2817+this.world.coins.length);
+    const fill=new T.HemisphereLight(theme.sky,theme.shadow,grove?1.46:1.92);
+    const sun=this.sun=new T.DirectionalLight(theme.sun,grove?1.66:2.23);
     sun.castShadow=true;
     sun.shadow.mapSize.set(1536,1536);
     Object.assign(sun.shadow.camera,{left:-18,right:18,bottom:-18,top:18,near:.4,far:80});
@@ -168,11 +178,12 @@ export class TrailRenderer {
     scene.add(fill,sun,sun.target,bounceLight);
     scene.fog=new T.FogExp2(theme.haze,.024);
     scene.background=new T.Color(theme.haze);
-    this.skyInputs=atmosphere(scene,this.sky,theme,this.clock);
-    ground(scene,this.world,theme);
+    this.skyInputs=atmosphere(scene,this.sky,grove?{...theme,climate:'frost'}:theme,this.clock);
+    ground(scene,this.world,grove?{...theme,climate:'festival'}:theme);
     if(!theme.climate)meadow(scene,this.world,theme,rand,this.clock);
     this.mills=(theme.climate?seasonalValley:valley)(model,this.world,theme,rand);
     const map=glowMap();
+    this.groveSigns=grove?groveGates(model,this.world,map):null;
     this.shrines=shrines(model,engine,this.clock,map);
     this.taskDraw=taskMarkers(model,engine,map);
     this.fox=makeFox(model);
@@ -181,6 +192,7 @@ export class TrailRenderer {
     this.footfalls=footfalls(model,map,this.fox,theme.climate);
     if(this.scarf)this.fox.dress(this.scarf);
     this.fx=effects(model,map);
+    this.spells=trailsMagic(model,this.fox,map);
     this.lightVeil=lightVeil(scene,this.clock,theme);
     this.petals=driftingPetals(scene,theme,rand,this.clock);
     if(!theme.climate)canopy(model,rand,this.clock);
@@ -249,7 +261,12 @@ export class TrailRenderer {
     if(Math.abs(p.vx)>20||Math.abs(p.strafe)>.5) this.yaw=-Math.atan2(p.strafe+slope*p.vx/DEPTH,p.vx/DEPTH);
     else if (p.grounded) this.yaw=.79-Math.atan(slope);
     fox.position.set(centre(d)+p.lane,y,-d);
-    this.fox.pose(p,t,dt,this.yaw,engine.effects,{foxfire:engine.foxfire,dig:engine.task?.dig});
+    this.groveSigns?.(fox.position);
+    const spell=engine.magic.active;
+    if(spell==='sky'&&!p.grounded&&Math.abs(p.vx)<20)this.yaw=-Math.atan(slope);
+    this.fox.pose(p,t,dt,this.yaw,engine.effects,{foxfire:engine.foxfire,dig:engine.task?.dig,
+      spell,age:engine.magic.age,tint:SPELLS[spell]?.color});
+    this.spells(engine,t);
     this.footfalls(engine,t);
     this.taskDraw(t);
     this.shrines(t,dt);

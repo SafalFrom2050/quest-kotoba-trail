@@ -5,11 +5,12 @@
 Learn Japanese by guiding Quest the fox through six 3D worlds. Steer through
 an ice arch marked 左, jump through the gate with the right answer, or catch
 phrases in midair to build a sentence. At the last gate, use all three
-shrine lessons to defeat the trail’s guardian.
+shrine lessons to defeat the trail’s guardian. Take its magic into the next
+world, or revisit a favourite trail with a new way to explore.
 
 [![Quest at Starfall Festival, facing a pair of taiko drums under fireworks](docs/screenshots/starfall-festival.jpg)](https://gamesp.xyz/quest-kotoba-trail/)
 
-**6 guardians · 18 shrines · 22 lessons · 51 sentence puzzles · 66 practice questions**
+**6 guardians · 6 powers · 18 shrines · 22 lessons · 51 sentence puzzles · 66 practice questions**
 
 ## Your first run
 
@@ -25,6 +26,8 @@ shrine lessons to defeat the trail’s guardian.
 4. Restore the other two shrines and enter the final gate. When Shiro
    shows **左に曲がってから、右に曲がります。**, glide left, then right.
    **～てから** tells you which turn comes first.
+5. Take Shiro’s **Ice Bridge** to the next world. Run toward the first gap
+   and press **R** or tap **氷** to freeze a path across it.
 
 **Start Journey** takes you to your last trail. **Field Guide** lets you
 practice any lesson, see your stamps, and try on coats, scarves and charms.
@@ -56,9 +59,9 @@ meanings, and memory notes in English or Romanized Nepalish.
 
 For a quick match, open [**Trail Select → Boss practice**](docs/screenshots/guardians.jpg). Face any
 guardian immediately and preview its charm. Defeat it at the end of
-its trail to keep the charm. Switch between earned charms in **Field Guide**.
+its trail to keep both the charm and its [magic](#guardian-magic).
 
-| Guardian | How to break the three seals | Quest’s reward |
+| Guardian | How to break the three seals | Wearable charm |
 | --- | --- | --- |
 | Sumi · Ink Tanuki | Sniff out hidden kanji and dig up the missing part of a word such as 結論. | Leaf sprout |
 | Hagane · Clockwork Owl | Turn the gears to lock a word in the middle. A clock needs 直す, while an illness calls for 治す. | Cog goggles |
@@ -78,6 +81,33 @@ Pause and choose **Return to trail** to take a break from a campaign duel.
 Walk back into the portal to resume it during the same run. Personal lesson
 packs still finish after three shrines.
 
+## Guardian magic
+
+![Quest casts Ice Bridge under the aurora in Spirit Grove](docs/screenshots/spirit-grove.jpg)
+
+Open [**Trail Select → Magic**](docs/screenshots/powers.jpg) and choose a
+power to enter **Spirit Grove**. Try all six on the floating islands. The
+diamonds track which ones you’ve cast. In the grove magic recharges in less
+than a second, and your campaign progress and loadout stay untouched.
+
+| Guardian | Power | Japanese | What it does |
+| --- | --- | --- | --- |
+| Sumi | Leaf Vortex | 葉 · は · leaf | Pull in nearby sparks from high ledges and every lane for 5 seconds. |
+| Hagane | Time Lock | 時 · とき · time | Stop slimes and the combo timer for 5 seconds. Chain dashes without waiting. |
+| Akane | Crane Wings | 翼 · つばさ · wings | Launch into the air, jump again and glide for up to 4 seconds. |
+| Shiro | Ice Bridge | 氷 · こおり · ice | Run on an ice path above gaps and spikes for 5 seconds. |
+| Nami | Tide Guard | 波 · なみ · wave | Recover one heart. For 6 seconds a bubble absorbs hits and lifts you out of falls. |
+| Raika | Thunder Rush | 雷 · かみなり · thunder | Dash forward and strike nearby slimes. For 1.1 seconds you can cross spikes safely. |
+
+Your first victory over a guardian equips its spell. Earlier victories count
+automatically. Pick any earned power in **Field Guide** or change it on the
+trail. You can wear Shiro’s antlers and fly with Akane’s wings.
+
+All spells share a 9-second recharge. Restoring a new shrine refills it
+immediately. Switching prepares your next cast and leaves your current spell
+running. Casting again replaces the effect. Magic works on campaign trails
+and custom packs. Lessons and battles use their own controls.
+
 ## Controls
 
 | Action | Keyboard | Touch |
@@ -86,6 +116,8 @@ packs still finish after three shrines.
 | Steer | A / D or ← / → | Drag the stick left or right |
 | Jump or double jump | Space once or twice | Arrow button |
 | Dash | Shift or K | Lightning button |
+| Cast a power | R | Tap the glowing kanji |
+| Change powers | Q to browse, 1–6 to equip | Tap the arrows next to the kanji |
 | Interact | E | Tap the prompt |
 | Aim at an answer gate | A / D, ← / → or 1–3 | Swipe sideways or tap a lane |
 | Run and jump through a gate | Space or Enter | Swipe up or tap Run & jump |
@@ -223,6 +255,9 @@ seals, aurora, fireworks, sunbeams and dash streaks. Watch for paw prints on
 the snow and sand, frosty breath and three tails when Foxfire ignites.
 Quest shakes from nose to tail, sniffs for kanji, braces for a counter and
 lifts a paw to celebrate. The bell and headwear follow turns and landings.
+Watch Quest’s ears twitch independently, or double jump to see a tucked
+somersault. Spells tint the fur and leave luminous pawprints. The wings
+open at the shoulder and wrist, with individually modelled feathers.
 [See the title](docs/screenshots/fox-title.jpg) and
 [phone layout](docs/screenshots/fox-mobile.jpg).
 
@@ -263,6 +298,8 @@ test it in Chrome with networking disabled.
 - `src/worlds.mjs` and `src/expeditions.mjs` define the six routes.
 - `src/content.mjs` and `src/trail-lessons.mjs` hold the Japanese lessons.
 - `src/guardians.mjs` holds the 18 boss challenges. `src/duel.mjs` runs the battles in both renderers.
+- `src/powers.mjs` defines the abilities and Spirit Grove. `src/scene/spells.mjs`
+  and `src/magic-classic.mjs` draw the effects for each renderer.
 - `src/trail-tasks.mjs` tracks side challenges. `src/scene/seasons.mjs` and
   `src/scene/markers.mjs` draw the new environments and interactive objects.
 - `src/audio.mjs` synthesizes music and sound effects.
@@ -277,6 +314,7 @@ For the campaign browser check, start the server with `npm start`, then run
 `npm run smoke` in another terminal. The browser scripts use Chrome. Set
 `CHROME_PATH` for a different Chromium executable and `TRAIL_URL` for another
 local server. The `?qa=1` flag isolates test attempts from ordinary practice.
+Use `npm run check:powers` for touch casting, older saves, switching and classic ice physics.
 Use `npm run check:duels` to play all six fights with simulated touch in 3D
 and classic mode. With the server running, `npm run render:duels` regenerates
 the portraits and classic fox sprites directly from the Three.js models.
